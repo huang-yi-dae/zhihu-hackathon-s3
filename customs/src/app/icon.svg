@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" rx="3" fill="#f7f4ec"/>
+  <rect x="3.5" y="3.5" width="25" height="25" rx="2" fill="none" stroke="#b3342a" stroke-width="2"/>
+  <text x="16" y="22" font-family="ui-sans-serif, system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="600" fill="#b3342a" text-anchor="middle">关</text>
+</svg>
