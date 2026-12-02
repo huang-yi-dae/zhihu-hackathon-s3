@@ -1,0 +1,30 @@
+# 依赖与构建产物
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+
+# 环境文件：双环境源文件与 Next 工作副本一律不提交
+.env
+.env.local
+.env.local.test
+.env.local.production
+.env*.local
+
+# Agent 会话与临时产物
+.box-agent/
+.playwright-mcp/
+*.log
+qa-*.png
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 其他
+.vercel
+*.pem
