@@ -1,0 +1,25 @@
+# 版本账本
+
+从 **`0.0.0`** 起记。产品版本与 PRD 文档版本是两条轴；每条变更必须追加一行，禁止改历史行。
+
+## 语义
+
+- **MAJOR**：方向或赛道定位推翻、不可兼容的主路径变更
+- **MINOR**：完整能力模块上线（如过关台可实时、OAuth 关册可用）
+- **PATCH**：单个可交付小功能、样本/规则增补、体验修补
+
+实现前（尚无 `customs/` 可运行包）：只维护本账本与 PRD；实现后同步 `customs/package.json` + `PRODUCT_VERSION`。
+
+**当前产品版本：`0.1.0`**（真源：`customs/package.json` 与 `customs/src/lib/version.ts`，由 `customs/src/lib/version.test.ts` 守卫一致性）。
+
+---
+
+## 记录
+
+| 日期 | 产品版本 | PRD 版本 | 摘要 | 关联 |
+| --- | --- | --- | --- | --- |
+| 2026-12-02 | `0.0.0` | `0.0.0` | 立项：主攻「过海关」；锁定方案一（文案海关诊断台）；市场日/韩/东南亚；文档体系按 Gradus 落在根 `docs/` | [快照](./prd/v0.0.0.md) · [spec](./specs/2026-12-02-copy-customs-design.md) · [Wiki](./knowledge/README.md) |
+| 2026-12-02 | `0.0.0` | `0.1.0` | 增补：登录 L0→L3（先免登录）；双环境 ENV.Local.Test/Production；推送前迁移门禁；Auth Skill 规划；对照 `Wiki/.../Hackathon/auth` | [PRD](./PRD.md) · [auth](./auth/README.md) · [spec](./specs/2026-12-02-auth-env-release.md) · [身份](./knowledge/identity-and-auth.md) |
+| 2026-12-02 | `0.0.0` | `0.1.0` | 实现计划落盘（尚未写业务代码）；路径 `docs/plans/2026-12-02-copy-customs-implementation.md`；**无需迁移** | [plan](./plans/2026-12-02-copy-customs-implementation.md) |
+| 2026-12-02 | `0.0.1` | `0.1.0` | 脚手架 `customs/`（Next 16 + React 19 + TS + Tailwind 4）+ 版本轴 + 双环境文件约定（`.env.example` / `.env.local.test` / `.env.local.production` 全部 gitignore）；`npm run build` 通过；**无需迁移** | `customs/package.json` · `customs/src/lib/version.ts` · `customs/README.md` |
+| 2026-12-02 | `0.1.0` | `0.1.0` | 过海关首个可演示里程碑：领域类型与海关方法论、32 条可解释规则引擎（命中必带原文 quote）、9 条演示样本与预烘焙报告、inspect 编排（规则→依据→LLM→demo/rules 诚实降级）、4 条 API、`/` 今日关口 + `/inspect` 过关台 + `/mine` 匿名关册（L0 免登录）；`npm test`（28 项）/ `lint` / `build` 全绿；**无需迁移** | [计划书](./submissions/copy-customs-计划书.md) · `customs/src/**` · [PROGRESS](../PROGRESS.md) |
