@@ -1,0 +1,105 @@
+/** 过海关 · 领域类型（Task 2） */
+
+export type Market = "jp" | "kr" | "sea";
+export type Platform = "tiktok" | "x" | "community" | "brand";
+export type Verdict = "clear" | "recheck" | "hold";
+export type Engine = "live" | "demo" | "rules";
+export type Severity = "high" | "medium" | "low";
+
+/** 单条雷点。命中必须带回原文切片 quote，便于人工核对。 */
+export interface Risk {
+  id: string;
+  severity: Severity;
+  quote: string;
+  reason: string;
+  fix: string;
+  marketTag: Market;
+}
+
+export interface Evidence {
+  title: string;
+  url: string;
+  via: "zhihu" | "web";
+  author?: string;
+}
+
+export interface InspectReport {
+  verdict: Verdict;
+  summary: string;
+  risks: Risk[];
+  rewrite: string;
+  toneTips: string[];
+  evidence: Evidence[];
+  engine: Engine;
+}
+
+export interface InspectRequest {
+  text: string;
+  market: Market;
+  platform: Platform;
+  sampleId?: string;
+}
+
+export interface CopySample {
+  id: string;
+  title: string;
+  text: string;
+  defaultMarket: Market;
+  defaultPlatform: Platform;
+  bakedReport: InspectReport;
+}
+
+export const MARKETS: readonly Market[] = ["jp", "kr", "sea"] as const;
+export const PLATFORMS: readonly Platform[] = [
+  "tiktok",
+  "x",
+  "community",
+  "brand",
+] as const;
+
+export const VERDICT_LABEL: Record<Verdict, string> = {
+  clear: "放行",
+  recheck: "补检",
+  hold: "扣关",
+};
+
+export const VERDICT_NOTE: Record<Verdict, string> = {
+  clear: "未发现高危雷点，可按平台习惯发布",
+  recheck: "存在中风险表达，按改写调整后再发",
+  hold: "含高危表达，原文禁止直接发布",
+};
+
+export const MARKET_LABEL: Record<Market, string> = {
+  jp: "日本",
+  kr: "韩国",
+  sea: "东南亚",
+};
+
+export const PLATFORM_LABEL: Record<Platform, string> = {
+  tiktok: "TikTok",
+  x: "X",
+  community: "海外社群",
+  brand: "品牌对外",
+};
+
+export const SEVERITY_LABEL: Record<Severity, string> = {
+  high: "高危",
+  medium: "中风险",
+  low: "提示",
+};
+
+export const ENGINE_LABEL: Record<Engine, string> = {
+  live: "实时",
+  demo: "演示数据",
+  rules: "规则引擎",
+};
+
+export function isMarket(value: unknown): value is Market {
+  return typeof value === "string" && (MARKETS as readonly string[]).includes(value);
+}
+
+export function isPlatform(value: unknown): value is Platform {
+  return (
+    typeof value === "string" && (PLATFORMS as readonly string[]).includes(value)
+  );
+}
