@@ -109,16 +109,19 @@ export function InspectForm({
   }
 
   return (
-    <div className="space-y-5">
-      <form onSubmit={handleSubmit} className="paper-card px-5 py-5 sm:px-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-lg font-semibold text-ink-900">过关台</h1>
-          <span className="text-xs text-ink-500">
-            免登录可用{anonymousId ? ` · 关员 ${anonymousId.slice(0, 13)}` : ""}
+    <div className="space-y-6">
+      <form onSubmit={handleSubmit} className="panel p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-desk-900 pb-4">
+          <div>
+            <p className="font-mono text-xs tracking-[0.1em] text-redline">INPUT / 送检文案</p>
+            <h1 className="mt-1 text-2xl font-bold text-desk-900">过关台</h1>
+          </div>
+          <span className="text-xs text-desk-500">
+            L0 免登录{anonymousId ? ` / 关员 ${anonymousId.slice(0, 13)}` : ""}
           </span>
         </div>
 
-        <label htmlFor="copy-text" className="mt-4 block text-xs text-ink-500">
+        <label htmlFor="copy-text" className="mt-5 block text-sm text-desk-700">
           送检文案
         </label>
         <textarea
@@ -128,61 +131,63 @@ export function InspectForm({
           onChange={(event) => handleTextChange(event.target.value)}
           rows={7}
           placeholder="粘贴要投放的推广文案或对外话术，例如：这瓶精华100%治愈痘痘肌，七天见效…"
-          className="mt-1.5 w-full resize-y border hairline bg-paper-50/60 px-3 py-2.5 text-sm leading-6 text-ink-900 outline-none focus:border-ink-700"
+          className="mt-2 w-full resize-y border border-desk-300 bg-desk-50 px-3 py-3 text-base leading-7 text-desk-900 outline-none transition focus:border-redline"
         />
-        <div className="mt-1 flex justify-between text-[11px] text-ink-500">
-          <span>
-            {sampleId ? "当前为演示样本，修改后将按规则引擎重新判定" : "　"}
-          </span>
-          <span className="mono-num">
-            {text.length}/{MAX_LENGTH}
-          </span>
+        <div className="mt-1 flex justify-between text-xs text-desk-500">
+          <span>{sampleId ? "当前为演示样本，修改后将按规则引擎重新判定" : " "}</span>
+          <span className="mono-num">{text.length}/{MAX_LENGTH}</span>
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="market" className="block text-xs text-ink-500">
-              目标市场
-            </label>
-            <select
-              id="market"
-              value={market}
-              onChange={(event) => setMarket(event.target.value as Market)}
-              className="mt-1.5 w-full border hairline bg-paper-50/60 px-3 py-2 text-sm text-ink-900 outline-none focus:border-ink-700"
-            >
+            <p className="text-sm text-desk-700">目标市场</p>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="目标市场">
               {MARKETS.map((item) => (
-                <option key={item} value={item}>
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={market === item}
+                  onClick={() => setMarket(item)}
+                  className={`min-h-10 border px-3 text-sm transition ${
+                    market === item
+                      ? "border-desk-900 bg-desk-900 text-white"
+                      : "border-desk-300 text-desk-700 hover:border-desk-900 hover:text-desk-900"
+                  }`}
+                >
                   {MARKET_LABEL[item]}
-                </option>
+                </button>
               ))}
-            </select>
+            </div>
           </div>
           <div>
-            <label htmlFor="platform" className="block text-xs text-ink-500">
-              平台调性
-            </label>
-            <select
-              id="platform"
-              value={platform}
-              onChange={(event) => setPlatform(event.target.value as Platform)}
-              className="mt-1.5 w-full border hairline bg-paper-50/60 px-3 py-2 text-sm text-ink-900 outline-none focus:border-ink-700"
-            >
+            <p className="text-sm text-desk-700">平台调性</p>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="平台调性">
               {PLATFORMS.map((item) => (
-                <option key={item} value={item}>
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={platform === item}
+                  onClick={() => setPlatform(item)}
+                  className={`min-h-10 border px-3 text-sm transition ${
+                    platform === item
+                      ? "border-redline bg-redline text-white"
+                      : "border-desk-300 text-desk-700 hover:border-desk-900 hover:text-desk-900"
+                  }`}
+                >
                   {PLATFORM_LABEL[item]}
-                </option>
+                </button>
               ))}
-            </select>
+            </div>
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
             type="submit"
             disabled={loading}
-            className="border border-stamp-600 bg-stamp-600 px-5 py-2 text-sm text-paper-50 transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center bg-desk-900 px-5 text-sm font-bold text-white transition hover:bg-redline disabled:opacity-50"
           >
-            {loading ? "查验中" : "送检"}
+            {loading ? "查验中…" : "开始查验"}
           </button>
           <button
             type="button"
@@ -192,11 +197,12 @@ export function InspectForm({
               setSampleId(undefined);
               setError("");
             }}
-            className="border hairline px-4 py-2 text-sm text-ink-700 transition-colors hover:bg-paper-100"
+            className="inline-flex min-h-11 items-center justify-center border border-desk-900 px-4 text-sm text-desk-900 transition hover:bg-desk-200"
           >
             清空
           </button>
-          {error && <span className="text-sm text-hold-600">{error}</span>}
+          <span className="text-xs text-desk-500">实时 / 演示 / 规则 以报告标注为准</span>
+          {error && <span className="text-sm text-redline">{error}</span>}
         </div>
       </form>
 

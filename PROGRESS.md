@@ -1,7 +1,7 @@
 # 过海关 Copy Customs · 实现进度
 
-> 对照 [docs/plans/2026-12-02-copy-customs-implementation.md](./docs/plans/2026-12-02-copy-customs-implementation.md) 的 Task 1→9。
-> **状态：全部完成，产品版本 `0.1.0`。**
+> 对照 [docs/plans/2026-12-02-copy-customs-implementation.md](./docs/plans/2026-12-02-copy-customs-implementation.md) 的 Task 1→9，以及后续两次视觉升级。
+> **状态：全部完成，产品版本 `0.1.2`。**
 
 ## 与计划的偏离（已记录）
 
@@ -19,9 +19,11 @@
 | 4 | 9 条演示样本 + 预烘焙报告 + 测试 | ✅ 3 市场 × 平台分散，7 hold + 2 recheck |
 | 5 | `analysis/inspect.ts` 编排 + 测试 | ✅ 规则 → 依据 → LLM → demo/rules |
 | 6 | API `/api/inspect` `/samples` `/hot-risks` `/preferences` | ✅ 另含 `/api/auth/*` L1/L2 挂钩（如实 501） |
-| 7 | `/inspect` 过关台 UI | ✅ 通关章 / 雷点 / 改写对照 / 依据，墨纸+印章红主题 |
+| 7 | `/inspect` 过关台 UI | ✅ 通关章 / 雷点 / 改写对照 / 依据，瑞士审校台主题 |
 | 8 | `/` 今日关口 + `/mine` 匿名关册 | ✅ localStorage anonymousId，刷新保持已实测 |
 | 9 | lint + build 全绿、计划书、版本 0.1.0、知识库补齐 | ✅ |
+| 10 | 夜航关口前端升级 | ✅ 航显 / 航线 / 状态灯 / 风险刻度 / 夜班关册；版本 0.1.1 |
+| 11 | 瑞士审校台亮色主题 | ✅ 严格栅格 / 朱红审校标记 / 原文定稿对照；版本 0.1.2 |
 
 ## 验收结果（2026-12-02 实测）
 
@@ -35,6 +37,8 @@
 | 自粘高风险 → engine=rules 且 risks≥1 | ✅ | sea 文案 → `engine=rules verdict=hold risks=4`；jp 文案 → `engine=rules verdict=hold risks=4` |
 | 干净文案 → clear | ✅ | `engine=rules verdict=clear risks=0` |
 | `/mine` 免登录 + 刷新保持 | ✅ | 匿名 ID `anon_b80ead3d-…` 刷新前后一致，送检记录保留 |
+| 夜航关口 1440/375 浏览器检查 | ✅ | 三页无横向溢出；demo→rules 切换正常；关册记录写入正常；控制台无错误 |
+| 瑞士审校台 1440/375 浏览器检查 | ✅ | 三页无横向溢出；demo→rules 切换正常；关册记录写入正常；控制台无错误 |
 | 服务端日志无密钥 | ✅ | 仅输出 `[过海关][llm] 未配置 LLM_API_KEY，跳过实时分析` 等状态行 |
 
 ## 注意事项

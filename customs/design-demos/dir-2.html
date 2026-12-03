@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>方向 B / 夜航关口｜过海关 Copy Customs</title>
+  <style>
+    :root {
+      --bg: #0a0f14;
+      --panel: #111820;
+      --panel-2: #17212a;
+      --line: #2a3742;
+      --text: #f2f6f8;
+      --muted: #91a0ab;
+      --amber: #f4bd4f;
+      --green: #59d49a;
+      --red: #ff7164;
+      --blue: #86b8ff;
+      --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(transparent 50%, rgba(255,255,255,.018) 50%); background-size: 100% 4px; }
+    a { color: inherit; }
+    button, textarea { font: inherit; }
+    .shell { width: min(1280px, calc(100% - 48px)); margin: 0 auto; }
+    header { border-bottom: 1px solid var(--line); background: rgba(10,15,20,.88); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; }
+    .nav { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--amber); color: var(--amber); font-family: var(--mono); font-weight: 800; }
+    .brand strong { font-size: 16px; letter-spacing: .08em; }
+    .brand small { display: block; color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; }
+    nav { display: flex; gap: 24px; font-size: 14px; color: var(--muted); }
+    nav a { text-decoration: none; padding: 8px 0; }
+    nav a:hover { color: var(--amber); }
+    .status-pill { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 12px; color: var(--green); }
+    .status-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 12px currentColor; }
+    .hero { padding: 64px 0 42px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+    .kicker { color: var(--amber); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; }
+    h1 { margin: 12px 0 0; font-size: clamp(38px, 5vw, 68px); line-height: 1.12; letter-spacing: -.05em; }
+    .hero-copy { max-width: 480px; color: var(--muted); font-size: 15px; }
+    .board { border: 1px solid var(--line); background: var(--panel); box-shadow: 0 24px 80px rgba(0,0,0,.35); }
+    .board-head { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--line); align-items: center; }
+    .board-title { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--muted); }
+    .clock { font-family: var(--mono); color: var(--amber); font-size: 14px; }
+    .board-columns, .route { display: grid; grid-template-columns: 1.1fr 1fr 1fr .8fr; gap: 16px; padding: 12px 22px; }
+    .board-columns { color: #82919d; font-family: var(--mono); font-size: 12px; letter-spacing: .12em; border-bottom: 1px solid var(--line); }
+    .route { min-height: 74px; align-items: center; border-bottom: 1px solid var(--line); font-family: var(--mono); }
+    .route:last-child { border-bottom: 0; }
+    .route .dest { font-family: var(--sans); font-size: 20px; font-weight: 700; }
+    .route .dest small { display: block; color: var(--muted); font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .08em; }
+    .route .platform { color: #c7d1d8; font-size: 14px; }
+    .route .signal { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; }
+    .route .signal::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+    .signal.clear { color: var(--green); }
+    .signal.recheck { color: var(--amber); }
+    .signal.hold { color: var(--red); }
+    .board-foot { display: flex; justify-content: space-between; gap: 16px; padding: 14px 22px; border-top: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 12px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .btn { min-height: 46px; padding: 0 22px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .btn.primary { background: var(--amber); border-color: var(--amber); color: #171207; font-weight: 800; }
+    .btn:hover { filter: brightness(1.08); }
+    section { padding: 58px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 26px; }
+    .section-head h2 { margin: 0; font-size: clamp(28px, 3vw, 42px); letter-spacing: -.04em; }
+    .section-head p { margin: 0; max-width: 520px; color: var(--muted); font-size: 14px; }
+    .console { display: grid; grid-template-columns: .9fr 1.1fr; gap: 20px; align-items: start; }
+    .panel { background: var(--panel); border: 1px solid var(--line); }
+    .panel-head { display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .panel-body { padding: 20px; }
+    textarea { width: 100%; min-height: 180px; resize: vertical; background: #0c1218; border: 1px solid var(--line); color: var(--text); padding: 14px; outline: none; line-height: 1.8; }
+    textarea:focus { border-color: var(--amber); }
+    .label { color: var(--muted); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; margin: 16px 0 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid var(--line); background: transparent; color: var(--muted); padding: 8px 12px; cursor: pointer; font-size: 12px; }
+    .chip.active { border-color: var(--amber); color: var(--amber); background: rgba(244,189,79,.08); }
+    .console-actions { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+    .engine { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+    .report-summary { display: grid; grid-template-columns: 128px 1fr; gap: 20px; padding: 22px; border-bottom: 1px solid var(--line); align-items: center; }
+    .verdict-box { height: 104px; border: 1px solid var(--red); color: var(--red); display: grid; place-content: center; text-align: center; font-family: var(--mono); box-shadow: inset 0 0 24px rgba(255,113,100,.08); }
+    .verdict-box small { font-size: 12px; letter-spacing: .14em; }
+    .verdict-box strong { font-family: var(--sans); font-size: 26px; letter-spacing: .12em; }
+    .report-summary h3 { margin: 0 0 6px; font-size: 20px; }
+    .report-summary p { margin: 0; color: var(--muted); font-size: 14px; }
+    .report-row { padding: 18px 22px; border-bottom: 1px solid var(--line); }
+    .report-row:last-child { border-bottom: 0; }
+    .report-row h4 { margin: 0 0 10px; color: var(--amber); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; font-weight: 400; }
+    .risk-line { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+    .risk-line:first-of-type { border-top: 0; }
+    .risk-line .code { color: var(--red); font-family: var(--mono); font-size: 12px; padding-top: 3px; }
+    .risk-line p { margin: 0; font-size: 14px; color: var(--muted); }
+    .risk-line strong { color: var(--text); }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .compare > div { padding: 14px; border: 1px solid var(--line); background: #0d141a; }
+    .compare > div:last-child { border-color: rgba(89,212,154,.45); }
+    .compare small { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+    .compare p { margin: 8px 0 0; font-size: 14px; line-height: 1.8; }
+    .copy { margin-top: 12px; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+    .samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .sample { text-align: left; background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 20px; cursor: pointer; }
+    .sample:hover { border-color: var(--amber); }
+    .sample .row { display: flex; justify-content: space-between; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+    .sample h3 { margin: 18px 0 8px; font-size: 19px; }
+    .sample p { margin: 0; color: var(--muted); font-size: 14px; }
+    .sample-icon { width: 32px; height: 32px; margin-bottom: 14px; color: var(--amber); }
+    .route-map { background: var(--panel); border: 1px solid var(--line); padding: 18px; }
+    .route-map svg { display: block; width: 100%; height: auto; }
+    .signal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+    .signal-item { border: 1px solid var(--line); padding: 16px; background: #0d141a; }
+    .signal-item h3 { margin: 0 0 12px; font-size: 14px; }
+    .signal-scale { display: flex; gap: 5px; }
+    .signal-scale span { height: 10px; flex: 1; background: #26323c; }
+    .signal-scale span.on { background: var(--red); }
+    .signal-scale.medium span.on { background: var(--amber); }
+    .signal-scale.low span.on { background: var(--green); }
+    .signal-item p { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .brand small, .kicker, .board-title, .board-columns, .board-foot, .panel-head, .label, .engine, .report-row h4, .compare small, .sample .row, .route .dest small, .mark, .status-pill, .clock, .route, .verdict-box, .risk-line .code { font-family: var(--sans); }
+    footer { padding: 26px 0 42px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    footer .shell { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .hero-top, .section-head { display: block; }
+      .hero-copy { margin-top: 18px; }
+      .console { grid-template-columns: 1fr; }
+      .samples { grid-template-columns: 1fr; }
+      .board-columns, .route { grid-template-columns: 1.2fr 1fr .8fr; }
+      .board-columns span:last-child, .route .platform { display: none; }
+    }
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 28px, 1280px); }
+      nav { gap: 14px; font-size: 12px; }
+      .brand small { display: none; }
+      .hero { padding-top: 42px; }
+      .board-head, .board-columns, .route, .board-foot { padding-left: 14px; padding-right: 14px; }
+      .board-columns, .route { grid-template-columns: 1.2fr .8fr .8fr; gap: 8px; }
+      .route .dest { font-size: 17px; }
+      .report-summary { grid-template-columns: 92px 1fr; padding: 16px; }
+      .verdict-box { height: 84px; }
+      .compare { grid-template-columns: 1fr; }
+      .panel-body, .report-row { padding: 16px; }
+      section { padding: 44px 0; }
+      footer { padding-bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell nav">
+      <a class="brand" href="#top"><span class="mark">关</span><span><strong>过海关</strong><small>过海关 / 夜班关口</small></span></a>
+      <nav aria-label="主导航"><a href="#today">今日关口</a><a href="#inspect">过关台</a><a href="#samples">演示样本</a></nav>
+      <span class="status-pill">演示在线</span>
+    </div>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="hero">
+      <div class="hero-top">
+        <div><div class="kicker">文化海关 / 今日离港</div><h1>今晚，你的文案要飞哪？</h1></div>
+        <p class="hero-copy">把推广文案送进日、韩、东南亚文化关口。系统检查风险、校准语气，并给出可直接发布的本地化定稿。</p>
+      </div>
+      <div class="board" id="today">
+        <div class="board-head"><span class="board-title">过海关 / 今日航班</span><span class="clock">2026-12-02 / 20:48</span></div>
+        <div class="board-columns"><span>目的地</span><span>平台</span><span>状态</span><span>引擎</span></div>
+        <div class="route"><div class="dest">日本<small>日本 / 东京</small></div><div class="platform">TikTok</div><div class="signal hold">扣关</div><div class="engine">规则演示</div></div>
+        <div class="route"><div class="dest">韩国<small>韩国 / 首尔</small></div><div class="platform">海外社群</div><div class="signal recheck">补检</div><div class="engine">演示数据</div></div>
+        <div class="route"><div class="dest">东南亚<small>东南亚 / 区域</small></div><div class="platform">X</div><div class="signal clear">放行</div><div class="engine">演示数据</div></div>
+        <div class="board-foot"><span>L0 免登录 / 无 KEY 可完整体验</span><span>实时 / 演示 / 规则 三态诚实标注</span></div>
+      </div>
+      <div class="hero-actions"><a class="btn primary" href="#inspect">进入过关台</a><a class="btn" href="#samples">载入演示样本</a></div>
+    </section>
+
+    <section id="inspect">
+      <div class="section-head"><h2>查验控制台</h2><p>每个字段都对应一次真实判断：市场、平台、风险等级、改写结果与证据来源。</p></div>
+      <div class="console">
+        <form class="panel" id="inspect-form">
+          <div class="panel-head"><span>送检文案</span><span>MAX 2000</span></div>
+          <div class="panel-body">
+            <textarea id="copy-input" maxlength="2000" aria-label="送检文案">这瓶精华100%治愈痘痘肌，七天见效。</textarea>
+            <div class="label">目标市场</div>
+            <div class="chips" role="group" aria-label="目标市场">
+              <button type="button" class="chip active" data-market="日本">日本 JP</button>
+              <button type="button" class="chip" data-market="韩国">韩国 KR</button>
+              <button type="button" class="chip" data-market="东南亚">东南亚 SEA</button>
+            </div>
+            <div class="label">平台调性</div>
+            <div class="chips" role="group" aria-label="平台调性">
+              <button type="button" class="chip active" data-platform="TikTok">TikTok</button>
+              <button type="button" class="chip" data-platform="X">X</button>
+              <button type="button" class="chip" data-platform="社群">社群</button>
+              <button type="button" class="chip" data-platform="品牌">品牌</button>
+            </div>
+            <div class="console-actions"><button class="btn primary" type="submit">开始查验</button><span class="engine" id="engine-note">静态演示 / 非实时模型</span></div>
+          </div>
+        </form>
+
+        <article class="panel" aria-live="polite">
+          <div class="panel-head"><span>过关报告</span><span id="report-id">CC-1202-JP</span></div>
+          <div class="report-summary">
+            <div class="verdict-box" id="verdict-box"><small>CUSTOMS</small><strong id="verdict">扣关</strong></div>
+            <div><h3 id="report-title">通关章 / 扣关</h3><p id="report-summary">检测到绝对化功效与医疗承诺，原文不建议直接发布。</p></div>
+          </div>
+          <div class="report-row"><h4>雷点清单</h4>
+            <div class="risk-line"><span class="code">HIGH</span><p><strong>“100% 治愈痘痘肌”</strong><br />绝对化与医疗功效承诺，在多数市场都属于高风险表述。</p></div>
+            <div class="risk-line"><span class="code">HIGH</span><p><strong>“七天见效”</strong><br />承诺具体见效周期，缺少可验证依据。</p></div>
+          </div>
+          <div class="report-row"><h4>本地化定稿</h4>
+            <div class="compare"><div><small>ORIGINAL</small><p id="original-preview">这瓶精华100%治愈痘痘肌，七天见效。</p></div><div><small>CLEARED</small><p id="rewrite-preview">轻盈质地精华，帮助肌肤维持水润状态。效果因人而异，建议先做局部测试。</p></div></div>
+            <button class="copy" id="copy-btn" type="button">复制定稿</button>
+          </div>
+          <div class="report-row"><h4>平台语气</h4><p style="margin:0;color:var(--muted);font-size:14px">TikTok 更适合短句与真实体验；避免医疗承诺，先讲使用感，再讲肌肤状态。</p></div>
+          <div class="report-row"><h4>依据</h4><p style="margin:0;color:var(--muted);font-size:14px">演示依据：广告合规表述 / 平台社区规范 / 本地化审校清单。正式版将展示可点击来源。</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="routes">
+      <div class="section-head"><h2>三条跨文化航线</h2><p>同一个出发地，不同目的地。风险不是抽象的分数，而是具体市场里的具体表述。</p></div>
+      <div class="route-map">
+        <svg viewBox="0 0 1200 300" role="img" aria-label="从出发地到日本、韩国、东南亚的三条跨文化航线">
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1b2730" stroke-width="1" /></pattern>
+          </defs>
+          <rect width="1200" height="300" fill="url(#grid)" />
+          <path d="M120 230 C300 60 430 250 610 90" fill="none" stroke="#86b8ff" stroke-width="3" stroke-dasharray="8 8" />
+          <path d="M120 230 C340 120 500 70 760 150" fill="none" stroke="#f4bd4f" stroke-width="3" stroke-dasharray="8 8" />
+          <path d="M120 230 C420 280 720 260 1060 110" fill="none" stroke="#59d49a" stroke-width="3" stroke-dasharray="8 8" />
+          <g fill="#0a0f14" stroke-width="3">
+            <circle cx="120" cy="230" r="18" stroke="#f2f6f8" />
+            <circle cx="610" cy="90" r="18" stroke="#86b8ff" />
+            <circle cx="760" cy="150" r="18" stroke="#f4bd4f" />
+            <circle cx="1060" cy="110" r="18" stroke="#59d49a" />
+          </g>
+          <g font-family="sans-serif" font-size="18" fill="#f2f6f8">
+            <text x="120" y="275" text-anchor="middle">出发地 / 原文案</text>
+            <text x="610" y="55" text-anchor="middle">日本 / 礼序</text>
+            <text x="760" y="195" text-anchor="middle">韩国 / 关系</text>
+            <text x="1060" y="65" text-anchor="middle">东南亚 / 多元</text>
+          </g>
+        </svg>
+        <div class="signal-grid">
+          <div class="signal-item"><h3>安全与合规</h3><div class="signal-scale"><span class="on"></span><span class="on"></span><span class="on"></span></div><p>绝对化功效、医疗承诺、具体见效周期。</p></div>
+          <div class="signal-item"><h3>文化与礼仪</h3><div class="signal-scale medium"><span class="on"></span><span class="on"></span><span></span></div><p>称谓亲昵度、面子、宗教与颜色意象。</p></div>
+          <div class="signal-item"><h3>平台调性</h3><div class="signal-scale low"><span class="on"></span><span></span><span></span></div><p>短句、真实体验、社区语气与品牌距离。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="samples">
+      <div class="section-head"><h2>演示样本</h2><p>选择一条样本，查看不同市场与平台下的通关状态。</p></div>
+      <div class="samples">
+        <button class="sample" type="button" data-sample="这瓶精华100%治愈痘痘肌，七天见效。" data-verdict="扣关"><svg class="sample-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 30 28H2L16 3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 12v8M16 24v2" stroke="currentColor" stroke-width="2"/></svg><div class="row"><span>JP / TIKTOK</span><span>HIGH × 2</span></div><h3>绝对化功效</h3><p>医疗承诺与绝对化表达触发扣关。</p></button>
+        <button class="sample" type="button" data-sample="欧尼们，这款面膜真的绝绝子，冲就完了！" data-verdict="补检"><svg class="sample-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v18H14l-7 6v-6H4V5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 12h12M10 17h8" stroke="currentColor" stroke-width="2"/></svg><div class="row"><span>KR / COMMUNITY</span><span>MED × 1</span></div><h3>过度亲昵</h3><p>网络称谓与夸张语气需要校准。</p></button>
+        <button class="sample" type="button" data-sample="限时优惠，错过今天再等一年！" data-verdict="放行"><svg class="sample-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 16 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2"/></svg><div class="row"><span>SEA / X</span><span>LOW × 1</span></div><h3>紧迫感促销</h3><p>保留力度，补充真实截止时间。</p></button>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="shell"><span>过海关 Copy Customs / 知乎黑客松 S3 / AI × 出海</span><span>方向 B / 夜航关口</span></div></footer>
+
+  <script>
+    const input = document.getElementById('copy-input');
+    const form = document.getElementById('inspect-form');
+    const verdict = document.getElementById('verdict');
+    const verdictBox = document.getElementById('verdict-box');
+    const reportTitle = document.getElementById('report-title');
+    const reportSummary = document.getElementById('report-summary');
+    const originalPreview = document.getElementById('original-preview');
+    const rewritePreview = document.getElementById('rewrite-preview');
+    const engineNote = document.getElementById('engine-note');
+    const copyBtn = document.getElementById('copy-btn');
+    let market = '日本';
+    let platform = 'TikTok';
+
+    document.querySelectorAll('[data-market]').forEach(btn => btn.addEventListener('click', () => {
+      market = btn.dataset.market;
+      document.querySelectorAll('[data-market]').forEach(item => item.classList.toggle('active', item === btn));
+    }));
+    document.querySelectorAll('[data-platform]').forEach(btn => btn.addEventListener('click', () => {
+      platform = btn.dataset.platform;
+      document.querySelectorAll('[data-platform]').forEach(item => item.classList.toggle('active', item === btn));
+    }));
+    document.querySelectorAll('[data-sample]').forEach(btn => btn.addEventListener('click', () => {
+      input.value = btn.dataset.sample;
+      originalPreview.textContent = btn.dataset.sample;
+      updateVerdict(btn.dataset.verdict);
+      document.getElementById('inspect').scrollIntoView({ behavior: 'smooth' });
+    }));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!input.value.trim()) { engineNote.textContent = '请先输入文案'; return; }
+      engineNote.textContent = '查验中…';
+      setTimeout(() => {
+        originalPreview.textContent = input.value.trim();
+        updateVerdict(input.value.includes('100%') || input.value.includes('治愈') ? '扣关' : input.value.includes('绝绝子') ? '补检' : '放行');
+        engineNote.textContent = `规则演示 / ${market} / ${platform}`;
+      }, 450);
+    });
+    function updateVerdict(value) {
+      verdict.textContent = value;
+      reportTitle.textContent = `通关章 / ${value}`;
+      const color = value === '放行' ? 'var(--green)' : value === '补检' ? 'var(--amber)' : 'var(--red)';
+      verdictBox.style.color = color;
+      verdictBox.style.borderColor = color;
+      reportSummary.textContent = value === '放行' ? '未发现明显高危雷点，建议在发布前复核事实与授权。' : value === '补检' ? '存在文化与平台调性风险，建议按改写调整后再发布。' : '检测到绝对化功效与医疗承诺，原文不建议直接发布。';
+      rewritePreview.textContent = value === '放行' ? input.value.trim() : value === '补检' ? '这款面膜的质地很轻薄，敷完皮肤感觉水润。喜欢的话可以试试，也建议先做局部测试。' : '轻盈质地精华，帮助肌肤维持水润状态。效果因人而异，建议先做局部测试。';
+    }
+    copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(rewritePreview.textContent); copyBtn.textContent = '已复制'; }
+      catch { copyBtn.textContent = '复制失败，请手动选择'; }
+      setTimeout(() => copyBtn.textContent = '复制定稿', 1600);
+    });
+  </script>
+</body>
+</html>

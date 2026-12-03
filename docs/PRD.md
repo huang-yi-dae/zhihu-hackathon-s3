@@ -1,11 +1,11 @@
 # 过海关 Copy Customs · 产品需求文档（PRD）
 
 **PRD 版本：** `0.1.0`  
-**产品版本：** `0.1.0`（`customs/` 已实现并通过 test / lint / build）  
+**产品版本：** `0.1.2`（`customs/` 已实现并通过 test / lint / build）
 **日期：** 2026-12-02  
 **赛道：** 知乎黑客松 S3 · AI × 出海  
 **上一版快照：** [prd/v0.0.0.md](./prd/v0.0.0.md)  
-**设计 spec：** [specs/2026-12-02-copy-customs-design.md](./specs/2026-12-02-copy-customs-design.md) · [specs/2026-12-02-auth-env-release.md](./specs/2026-12-02-auth-env-release.md)  
+**设计 spec：** [specs/2026-12-02-copy-customs-design.md](./specs/2026-12-02-copy-customs-design.md) · [瑞士审校台](./specs/2026-12-02-copy-customs-swiss-desk.md) · [specs/2026-12-02-auth-env-release.md](./specs/2026-12-02-auth-env-release.md)
 **版本账本：** [VERSION.md](./VERSION.md)
 
 > 改版规则：实质修改本文件时，先把当前正文复制为 `docs/prd/v{旧版本}.md`（若尚未存在），再递增顶部 PRD 版本，并在 `VERSION.md` 记账。

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>方向 A / 海关档案｜过海关 Copy Customs</title>
+  <style>
+    :root {
+      --paper: #dde3de;
+      --paper-2: #f6f8f4;
+      --ink: #171916;
+      --muted: #555b53;
+      --line: #d4d0c3;
+      --red: #ad382d;
+      --green: #2f6b4f;
+      --amber: #8a5610;
+      --hold: #8f2a22;
+      --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+      --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .22; background-image: radial-gradient(#8d887b 0.45px, transparent .45px); background-size: 5px 5px; mix-blend-mode: multiply; }
+    a { color: inherit; }
+    button, textarea { font: inherit; }
+    .shell { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
+    header { border-bottom: 1px solid var(--ink); }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .mark { width: 36px; height: 36px; display: grid; place-items: center; border: 2px solid var(--red); color: var(--red); font-family: var(--serif); font-weight: 800; transform: rotate(-3deg); }
+    .brand strong { font-family: var(--serif); font-size: 19px; letter-spacing: .08em; }
+    .brand small { color: var(--muted); font-size: 12px; letter-spacing: .12em; }
+    nav { display: flex; gap: 26px; font-size: 14px; }
+    nav a { text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; }
+    nav a:hover { border-color: var(--red); }
+    .hero { display: grid; grid-template-columns: 1.25fr .75fr; gap: 56px; padding: 72px 0 54px; align-items: stretch; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--red); font-size: 14px; font-weight: 700; letter-spacing: .12em; }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--red); }
+    h1 { margin: 22px 0 20px; font-family: var(--sans); font-size: clamp(42px, 5.4vw, 76px); line-height: 1.12; letter-spacing: -.045em; font-weight: 800; }
+    h1 span { color: var(--red); }
+    .lede { max-width: 640px; font-size: 17px; color: #464a42; line-height: 1.9; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .btn { min-height: 46px; padding: 0 22px; border: 1px solid var(--ink); background: transparent; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .btn.primary { background: var(--red); border-color: var(--red); color: #fff9ef; }
+    .btn:hover { filter: brightness(.95); }
+    .meta-row { display: flex; gap: 28px; margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+    .meta-row strong { display: block; color: var(--ink); font-family: var(--mono); font-size: 18px; }
+    .dossier { position: relative; background: var(--paper-2); border: 1px solid var(--ink); padding: 26px; box-shadow: 10px 10px 0 rgba(23,25,22,.08); }
+    .dossier::before { content: ""; position: absolute; inset: 8px; border: 1px solid var(--line); pointer-events: none; }
+    .dossier-head { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+    .dossier h2 { margin: 26px 0 8px; font-family: var(--sans); font-size: 26px; }
+    .field { margin-top: 20px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .field .value { border-bottom: 1px solid var(--line); padding-bottom: 8px; font-size: 14px; }
+    .quote { margin: 22px 0; padding: 16px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); font-family: var(--serif); font-size: 17px; line-height: 1.8; }
+    .stamp { position: absolute; right: 20px; bottom: 22px; width: 112px; height: 112px; border: 4px double var(--amber); color: var(--amber); display: grid; place-content: center; text-align: center; transform: rotate(-9deg); font-weight: 800; }
+    .stamp small { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; }
+    .stamp strong { font-family: var(--serif); font-size: 28px; letter-spacing: .12em; }
+    .ticker { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); display: grid; grid-template-columns: 150px 1fr; }
+    .ticker-title { padding: 16px 0; color: var(--red); font-weight: 800; font-size: 14px; letter-spacing: .12em; }
+    .ticker-list { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 16px 0; border-left: 1px solid var(--line); padding-left: 24px; font-size: 14px; }
+    .ticker-list span::before { content: "■"; color: var(--red); font-size: 8px; margin-right: 8px; vertical-align: 2px; }
+    section { padding: 64px 0; border-bottom: 1px solid var(--line); }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+    .section-head h2 { margin: 0; font-family: var(--sans); font-size: clamp(28px, 3vw, 42px); letter-spacing: -.03em; }
+    .section-head p { margin: 0; max-width: 520px; color: var(--muted); font-size: 14px; }
+    .workbench { display: grid; grid-template-columns: .92fr 1.08fr; gap: 28px; align-items: start; }
+    .sheet { background: var(--paper-2); border: 1px solid var(--line); padding: 26px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--ink); }
+    .sheet-head strong { font-family: var(--serif); font-size: 20px; }
+    .tag { border: 1px solid var(--line); padding: 3px 8px; font-size: 12px; color: var(--muted); }
+    textarea { width: 100%; min-height: 170px; margin-top: 18px; resize: vertical; border: 1px solid var(--line); background: #fffdf7; padding: 14px; color: var(--ink); line-height: 1.8; outline: none; }
+    textarea:focus { border-color: var(--red); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+    .chip { border: 1px solid var(--line); background: transparent; padding: 7px 12px; cursor: pointer; font-size: 14px; }
+    .chip.active { background: var(--ink); color: var(--paper-2); border-color: var(--ink); }
+    .form-actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+    .engine { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .report { background: var(--paper-2); border: 1px solid var(--ink); }
+    .report-top { display: grid; grid-template-columns: 128px 1fr; gap: 22px; padding: 26px; border-bottom: 1px solid var(--line); align-items: center; }
+    .report-stamp { width: 112px; height: 112px; border: 4px double var(--amber); color: var(--amber); display: grid; place-content: center; text-align: center; transform: rotate(-4deg); }
+    .report-stamp small { font-family: var(--mono); font-size: 12px; }
+    .report-stamp strong { font-family: var(--serif); font-size: 27px; letter-spacing: .12em; }
+    .report h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 24px; }
+    .report p { margin: 0; color: var(--muted); font-size: 14px; }
+    .report-block { padding: 22px 26px; border-bottom: 1px solid var(--line); }
+    .report-block:last-child { border-bottom: 0; }
+    .report-block h4 { margin: 0 0 12px; font-size: 14px; letter-spacing: .08em; color: var(--red); }
+    .risk { display: grid; grid-template-columns: 54px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .risk:first-of-type { border-top: 0; }
+    .risk .level { font-family: var(--mono); font-size: 12px; color: var(--hold); padding-top: 3px; }
+    .risk blockquote { margin: 0 0 4px; font-family: var(--serif); font-weight: 700; }
+    .risk p { font-size: 14px; }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .compare > div { padding: 14px; border: 1px solid var(--line); background: #f6f2e8; }
+    .compare > div:last-child { border-color: rgba(47,107,79,.5); background: rgba(47,107,79,.05); }
+    .compare small { color: var(--muted); }
+    .compare p { margin-top: 8px; color: var(--ink); line-height: 1.8; }
+    .copy { margin-top: 12px; min-height: 38px; padding: 0 14px; border: 1px solid var(--ink); background: transparent; cursor: pointer; }
+    .samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .sample { text-align: left; background: var(--paper-2); border: 1px solid var(--line); padding: 20px; cursor: pointer; }
+    .sample:hover { border-color: var(--red); }
+    .sample .row { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .sample h3 { margin: 16px 0 8px; font-family: var(--serif); font-size: 20px; }
+    .sample p { margin: 0; color: var(--muted); font-size: 14px; }
+    .sample-icon { width: 32px; height: 32px; margin-bottom: 14px; color: var(--red); }
+    .flow-diagram { background: var(--paper-2); border: 1px solid var(--ink); padding: 18px; }
+    .flow-diagram svg { display: block; width: 100%; height: auto; }
+    .flow-labels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+    .flow-labels div { border-top: 2px solid var(--red); padding-top: 8px; font-size: 12px; color: var(--muted); }
+    .flow-labels strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+    .dossier-head, .tag, .engine, .sample .row, .risk .level { font-family: var(--sans); }
+    footer { padding: 28px 0 40px; font-size: 12px; color: var(--muted); }
+    footer .shell { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .hero, .workbench { grid-template-columns: 1fr; }
+      .hero { gap: 34px; padding-top: 48px; }
+      .samples { grid-template-columns: 1fr; }
+      .ticker { grid-template-columns: 1fr; }
+      .ticker-list { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+    }
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 28px, 1240px); }
+      nav { gap: 14px; font-size: 12px; }
+      .brand small { display: none; }
+      .hero { padding-top: 38px; }
+      h1 { font-size: 40px; }
+      .meta-row { gap: 18px; flex-wrap: wrap; }
+      .sheet, .report-top, .report-block { padding: 18px; }
+      .report-top { grid-template-columns: 92px 1fr; }
+      .report-stamp { width: 88px; height: 88px; }
+      .compare { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 10px; }
+      section { padding: 44px 0; }
+      footer { padding-bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell nav">
+      <a class="brand" href="#top" aria-label="过海关首页">
+        <span class="mark">关</span>
+        <span><strong>过海关</strong><small> COPY CUSTOMS</small></span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="#today">今日关口</a>
+        <a href="#inspect">过关台</a>
+        <a href="#samples">演示样本</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">今日关口 / 日本 / 韩国 / 东南亚</div>
+        <h1>让文案，<br /><span>过得了文化海关。</span></h1>
+        <p class="lede">粘贴推广文案或对外话术，选好市场与平台。拿到通关章、带原文引用的雷点清单、可直接发布的本地化定稿，以及可复核的依据。</p>
+        <div class="actions">
+          <a class="btn primary" href="#inspect">送检我的文案</a>
+          <a class="btn" href="#samples">先看演示样本</a>
+        </div>
+        <div class="meta-row">
+          <div><strong>03</strong>目标市场</div>
+          <div><strong>04</strong>平台调性</div>
+          <div><strong>L0</strong>免登录可用</div>
+        </div>
+      </div>
+      <aside class="dossier" aria-label="送检档案示例">
+        <div class="dossier-head"><span>档案编号 CC-1202</span><span>待查验</span></div>
+        <h2>文案送检单</h2>
+        <div class="field"><label>目标市场</label><div class="value">日本 / TikTok</div></div>
+        <div class="field"><label>送检原文</label></div>
+        <div class="quote">“这瓶精华 100% 治愈痘痘肌，七天见效。”</div>
+        <div class="field"><label>初检意见</label><div class="value">绝对化功效 + 医疗承诺，建议扣关</div></div>
+        <div class="stamp"><small>CUSTOMS</small><strong>扣关</strong></div>
+      </aside>
+    </section>
+
+    <div class="ticker" id="today">
+      <div class="ticker-title">今日雷区</div>
+      <div class="ticker-list">
+        <span>日本：避免绝对化功效承诺</span>
+        <span>韩国：慎用过度亲昵的称呼</span>
+        <span>东南亚：宗教与颜色意象需复核</span>
+      </div>
+    </div>
+
+    <section id="inspect">
+      <div class="section-head">
+        <h2>过关台</h2>
+        <p>不是生成一段更漂亮的文案，而是让它在目标文化里安全、准确、像本地人说的话。</p>
+      </div>
+      <div class="workbench">
+        <form class="sheet" id="inspect-form">
+          <div class="sheet-head"><strong>送检文案</strong><span class="tag">演示数据</span></div>
+          <textarea id="copy-input" maxlength="2000" aria-label="送检文案">这瓶精华100%治愈痘痘肌，七天见效。</textarea>
+          <div class="chips" role="group" aria-label="目标市场">
+            <button type="button" class="chip active" data-market="日本">日本</button>
+            <button type="button" class="chip" data-market="韩国">韩国</button>
+            <button type="button" class="chip" data-market="东南亚">东南亚</button>
+          </div>
+          <div class="chips" role="group" aria-label="平台调性">
+            <button type="button" class="chip active" data-platform="TikTok">TikTok</button>
+            <button type="button" class="chip" data-platform="X">X</button>
+            <button type="button" class="chip" data-platform="社群">社群</button>
+            <button type="button" class="chip" data-platform="品牌">品牌</button>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">开始查验</button>
+            <span class="engine" id="engine-note">当前为静态演示 / 不调用实时模型</span>
+          </div>
+        </form>
+
+        <article class="report" aria-live="polite">
+          <div class="report-top">
+            <div class="report-stamp" id="report-stamp"><small>CUSTOMS</small><strong id="verdict">扣关</strong></div>
+            <div>
+              <h3 id="report-title">通关章 / 扣关</h3>
+              <p id="report-summary">检测到绝对化功效与医疗承诺，原文不建议直接发布。</p>
+            </div>
+          </div>
+          <div class="report-block">
+            <h4>雷点清单</h4>
+            <div class="risk"><span class="level">HIGH</span><div><blockquote>“100% 治愈痘痘肌”</blockquote><p>绝对化与医疗功效承诺，在多数市场都属于高风险表述。</p></div></div>
+            <div class="risk"><span class="level">HIGH</span><div><blockquote>“七天见效”</blockquote><p>承诺具体见效周期，缺少可验证依据。</p></div></div>
+          </div>
+          <div class="report-block">
+            <h4>本地化定稿</h4>
+            <div class="compare">
+              <div><small>送检原文</small><p id="original-preview">这瓶精华100%治愈痘痘肌，七天见效。</p></div>
+              <div><small>通关定稿</small><p id="rewrite-preview">轻盈质地精华，帮助肌肤维持水润状态。效果因人而异，建议先做局部测试。</p></div>
+            </div>
+            <button class="copy" id="copy-btn" type="button">复制定稿</button>
+          </div>
+          <div class="report-block">
+            <h4>平台语气</h4>
+            <p> TikTok 更适合短句与真实体验；避免医疗承诺，先讲使用感，再讲肌肤状态。</p>
+          </div>
+          <div class="report-block">
+            <h4>依据</h4>
+            <p>演示依据：广告合规表述 / 平台社区规范 / 本地化审校清单。正式版将展示可点击来源。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="flow">
+      <div class="section-head">
+        <h2>一条文案，五次查验</h2>
+        <p>规则先找风险，文化再校准表达，平台最后决定语气。每一步都保留原文依据。</p>
+      </div>
+      <div class="flow-diagram">
+        <svg viewBox="0 0 1200 250" role="img" aria-label="文案从原文到通关定稿的五步查验链路">
+          <path d="M90 125 H1110" fill="none" stroke="#9aa39a" stroke-width="2" />
+          <path d="M90 125 H570" fill="none" stroke="#ad382d" stroke-width="4" />
+          <g fill="#f6f8f4" stroke="#171916" stroke-width="2">
+            <circle cx="90" cy="125" r="34" /><circle cx="345" cy="125" r="34" /><circle cx="600" cy="125" r="34" /><circle cx="855" cy="125" r="34" />
+          </g>
+          <g fill="#171916" font-family="sans-serif" font-size="22" text-anchor="middle">
+            <text x="90" y="133">文</text><text x="345" y="133">规</text><text x="600" y="133">文</text><text x="855" y="133">台</text>
+          </g>
+          <g transform="translate(1035 78) rotate(-6)">
+            <rect x="0" y="0" width="130" height="94" rx="4" fill="none" stroke="#2f6b4f" stroke-width="5" />
+            <text x="65" y="40" fill="#2f6b4f" font-family="sans-serif" font-size="16" text-anchor="middle">CUSTOMS</text>
+            <text x="65" y="72" fill="#2f6b4f" font-family="sans-serif" font-size="28" font-weight="700" text-anchor="middle">放行</text>
+          </g>
+          <g fill="#ad382d">
+            <circle cx="210" cy="103" r="5" /><circle cx="465" cy="147" r="5" /><circle cx="720" cy="103" r="5" /><circle cx="975" cy="147" r="5" />
+          </g>
+        </svg>
+        <div class="flow-labels">
+          <div><strong>原文</strong>保留送检片段</div>
+          <div><strong>规则</strong>标出高风险表述</div>
+          <div><strong>文化</strong>校准市场语义</div>
+          <div><strong>平台</strong>调整语气与长度</div>
+          <div><strong>定稿</strong>复制即可发布</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="samples">
+      <div class="section-head">
+        <h2>演示样本</h2>
+        <p>点击样本即可填入过关台。初稿统一使用演示数据，不虚标实时。</p>
+      </div>
+      <div class="samples">
+        <button class="sample" type="button" data-sample="这瓶精华100%治愈痘痘肌，七天见效。" data-verdict="扣关">
+          <svg class="sample-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 30 28H2L16 3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 12v8M16 24v2" stroke="currentColor" stroke-width="2"/></svg>
+          <div class="row"><span>日本 / TikTok</span><span>HIGH × 2</span></div><h3>绝对化功效</h3><p>“100% 治愈”“七天见效”触发医疗与绝对化风险。</p>
+        </button>
+        <button class="sample" type="button" data-sample="欧尼们，这款面膜真的绝绝子，冲就完了！" data-verdict="补检">
+          <svg class="sample-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v18H14l-7 6v-6H4V5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 12h12M10 17h8" stroke="currentColor" stroke-width="2"/></svg>
+          <div class="row"><span>韩国 / 社群</span><span>MED × 1</span></div><h3>过度亲昵</h3><p>网络称谓与夸张语气需要按品牌关系调整。</p>
+        </button>
+        <button class="sample" type="button" data-sample="限时优惠，错过今天再等一年！" data-verdict="放行">
+          <svg class="sample-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 16 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <div class="row"><span>东南亚 / X</span><span>LOW × 1</span></div><h3>紧迫感促销</h3><p>保留促销力度，补充真实截止时间与适用条件。</p>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="shell"><span>过海关 Copy Customs / 知乎黑客松 S3 / AI × 出海</span><span>方向 A / 海关档案</span></div></footer>
+
+  <script>
+    const input = document.getElementById('copy-input');
+    const form = document.getElementById('inspect-form');
+    const verdict = document.getElementById('verdict');
+    const reportTitle = document.getElementById('report-title');
+    const reportSummary = document.getElementById('report-summary');
+    const originalPreview = document.getElementById('original-preview');
+    const rewritePreview = document.getElementById('rewrite-preview');
+    const stamp = document.getElementById('report-stamp');
+    const engineNote = document.getElementById('engine-note');
+    const copyBtn = document.getElementById('copy-btn');
+    let market = '日本';
+    let platform = 'TikTok';
+
+    document.querySelectorAll('[data-market]').forEach(btn => btn.addEventListener('click', () => {
+      market = btn.dataset.market;
+      document.querySelectorAll('[data-market]').forEach(item => item.classList.toggle('active', item === btn));
+    }));
+    document.querySelectorAll('[data-platform]').forEach(btn => btn.addEventListener('click', () => {
+      platform = btn.dataset.platform;
+      document.querySelectorAll('[data-platform]').forEach(item => item.classList.toggle('active', item === btn));
+    }));
+    document.querySelectorAll('[data-sample]').forEach(btn => btn.addEventListener('click', () => {
+      input.value = btn.dataset.sample;
+      originalPreview.textContent = btn.dataset.sample;
+      updateVerdict(btn.dataset.verdict);
+      document.getElementById('inspect').scrollIntoView({ behavior: 'smooth' });
+    }));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!input.value.trim()) { engineNote.textContent = '请先粘贴要送检的文案。'; return; }
+      engineNote.textContent = '查验中…';
+      setTimeout(() => {
+        originalPreview.textContent = input.value.trim();
+        updateVerdict(input.value.includes('100%') || input.value.includes('治愈') ? '扣关' : '补检');
+        engineNote.textContent = `规则演示 / ${market} / ${platform}`;
+      }, 450);
+    });
+    function updateVerdict(value) {
+      verdict.textContent = value;
+      reportTitle.textContent = `通关章 / ${value}`;
+      stamp.style.color = value === '放行' ? 'var(--green)' : value === '补检' ? 'var(--amber)' : 'var(--hold)';
+      stamp.style.borderColor = 'currentColor';
+      reportSummary.textContent = value === '放行'
+        ? '未发现明显高危雷点，建议在发布前复核事实与授权。'
+        : value === '补检'
+          ? '存在文化与平台调性风险，建议按改写调整后再发布。'
+          : '检测到绝对化功效与医疗承诺，原文不建议直接发布。';
+      rewritePreview.textContent = value === '放行'
+        ? input.value.trim()
+        : value === '补检'
+          ? '这款面膜的质地很轻薄，敷完皮肤感觉水润。喜欢的话可以试试，也建议先做局部测试。'
+          : '轻盈质地精华，帮助肌肤维持水润状态。效果因人而异，建议先做局部测试。';
+    }
+    copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(rewritePreview.textContent); copyBtn.textContent = '已复制'; }
+      catch { copyBtn.textContent = '复制失败，请手动选择'; }
+      setTimeout(() => copyBtn.textContent = '复制定稿', 1600);
+    });
+  </script>
+</body>
+</html>

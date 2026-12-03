@@ -8,23 +8,24 @@ const ENGINE_NOTE: Record<Engine, string> = {
 };
 
 const ENGINE_STYLE: Record<Engine, string> = {
-  live: "border-pass-600 text-pass-600",
-  demo: "border-check-600 text-check-600",
-  rules: "border-ink-700 text-ink-700",
+  live: "border-pass/50 text-pass",
+  demo: "border-amber/50 text-amber",
+  rules: "border-desk-500 text-desk-700",
 };
 
 export function EngineBadge({ engine }: { engine: Engine }) {
   return (
     <span
       title={ENGINE_NOTE[engine]}
-      className={`inline-flex items-center gap-1 border px-2 py-0.5 text-[11px] ${ENGINE_STYLE[engine]}`}
+      className={`inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs ${ENGINE_STYLE[engine]}`}
     >
+      <span className="signal-dot" />
       <span className="font-medium">{ENGINE_LABEL[engine]}</span>
-      <span className="opacity-70">engine={engine}</span>
+      <span className="font-mono opacity-70">engine={engine}</span>
     </span>
   );
 }
 
 export function EngineNote({ engine }: { engine: Engine }) {
-  return <p className="text-xs text-ink-500">{ENGINE_NOTE[engine]}</p>;
+  return <p className="text-sm text-desk-500">{ENGINE_NOTE[engine]}</p>;
 }

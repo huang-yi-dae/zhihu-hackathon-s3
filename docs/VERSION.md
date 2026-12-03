@@ -10,7 +10,7 @@
 
 实现前（尚无 `customs/` 可运行包）：只维护本账本与 PRD；实现后同步 `customs/package.json` + `PRODUCT_VERSION`。
 
-**当前产品版本：`0.1.0`**（真源：`customs/package.json` 与 `customs/src/lib/version.ts`，由 `customs/src/lib/version.test.ts` 守卫一致性）。
+**当前产品版本：`0.1.2`**（真源：`customs/package.json` 与 `customs/src/lib/version.ts`，由 `customs/src/lib/version.test.ts` 守卫一致性）。
 
 ---
 
@@ -23,3 +23,5 @@
 | 2026-12-02 | `0.0.0` | `0.1.0` | 实现计划落盘（尚未写业务代码）；路径 `docs/plans/2026-12-02-copy-customs-implementation.md`；**无需迁移** | [plan](./plans/2026-12-02-copy-customs-implementation.md) |
 | 2026-12-02 | `0.0.1` | `0.1.0` | 脚手架 `customs/`（Next 16 + React 19 + TS + Tailwind 4）+ 版本轴 + 双环境文件约定（`.env.example` / `.env.local.test` / `.env.local.production` 全部 gitignore）；`npm run build` 通过；**无需迁移** | `customs/package.json` · `customs/src/lib/version.ts` · `customs/README.md` |
 | 2026-12-02 | `0.1.0` | `0.1.0` | 过海关首个可演示里程碑：领域类型与海关方法论、32 条可解释规则引擎（命中必带原文 quote）、9 条演示样本与预烘焙报告、inspect 编排（规则→依据→LLM→demo/rules 诚实降级）、4 条 API、`/` 今日关口 + `/inspect` 过关台 + `/mine` 匿名关册（L0 免登录）；`npm test`（28 项）/ `lint` / `build` 全绿；**无需迁移** | [计划书](./submissions/copy-customs-计划书.md) · `customs/src/**` · [PROGRESS](../PROGRESS.md) |
+| 2026-12-02 | `0.1.1` | `0.1.0` | 前端升级为「夜航关口」：深色航显、跨文化航线、状态灯、风险信号刻度与夜班关册；保留 L0 免登录、无 key 演示和 `live/demo/rules` 三态标注；1440/375 浏览器交互与溢出检查通过；**无需迁移** | [夜航 spec](./specs/2026-12-02-copy-customs-night-transit.md) · [方向审批](../customs/design-demos/direction-approved.md) · `customs/src/**` · `customs/screenshots/night-transit/` |
+| 2026-12-02 | `0.1.2` | `0.1.0` | 视觉方向切换为亮色「瑞士审校台」：近白底、严格栅格、黑白灰层级、朱红审校标记与原文/定稿并置；替换夜航关口但业务接口与主路径不变；**无需迁移** | [瑞士审校台 spec](./specs/2026-12-02-copy-customs-swiss-desk.md) · [方向审批](../customs/design-demos/direction-approved.md) · `customs/src/**` · `customs/screenshots/swiss-desk/` |

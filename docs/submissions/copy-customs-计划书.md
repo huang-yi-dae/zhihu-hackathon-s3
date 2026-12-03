@@ -2,7 +2,7 @@
 
 **提交作品：** 过海关 Copy Customs
 **赛道：** 知乎黑客松 S3 · AI × 出海
-**产品版本：** `0.1.0`
+**产品版本：** `0.1.2`
 **实现目录：** 仓库根 `customs/`
 **日期：** 2026-12-02
 
@@ -39,7 +39,7 @@
 
 | 路由 | 职责 |
 | --- | --- |
-| `/` 今日关口 | 今日雷区卡片 + 9 条演示样本入口 |
+| `/` 今日关口 | 今日雷区列表 + 9 条演示样本入口 |
 | `/inspect` 过关台 | 主路径：送检与报告 |
 | `/mine` 我的关册 | L0 匿名送检记录，刷新保持 |
 
@@ -121,7 +121,7 @@ Next.js 16 App Router · React 19 · TypeScript · Tailwind 4 · OpenAI 兼容 L
 
 ## 8. 设计取向
 
-海关查验单的视觉语言：宣纸底、印章红、通行绿、细线分隔、等宽数字。不用紫色渐变、不堆 emoji——因为这是一个要被当作**审查结论**来读的界面，而不是一个要被当作 AI demo 来看的界面。
+亮色「瑞士审校台」的视觉语言：近白底、严格栅格、黑白灰层级、朱红审校标记、原文/定稿并置。不用紫色渐变、不堆 emoji——因为这是一个要被当作**审查结论**来读的界面，而不是一个要被当作 AI demo 来看的界面。
 
 ## 9. 后续
 
@@ -136,8 +136,8 @@ Next.js 16 App Router · React 19 · TypeScript · Tailwind 4 · OpenAI 兼容 L
 ```bash
 cd customs
 npm install
-copy .env.example .env.local.test
-copy .env.local.test .env.local
+cp .env.example .env.local.test   # Windows: copy .env.example .env.local.test
+cp .env.local.test .env.local     # Windows: copy .env.local.test .env.local
 npm run dev     # http://localhost:3000
 ```
 

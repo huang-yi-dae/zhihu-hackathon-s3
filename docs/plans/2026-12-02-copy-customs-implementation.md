@@ -1,4 +1,6 @@
-# 过海关 Copy Customs Implementation Plan
+# 过海关 Copy Customs Implementation Plan（历史执行记录）
+
+> **历史计划：** 已于产品 `0.1.2` 完成。下列复选框与步骤保留为实施记录，不再作为待办；当前状态见 [PROGRESS.md](../../PROGRESS.md) 与 [VERSION.md](../VERSION.md)。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

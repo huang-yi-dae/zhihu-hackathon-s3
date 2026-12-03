@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** 已实现（`0.1.0`）
+**状态：** 已实现（产品 `0.1.2`）
 **spec：** [2026-12-02-copy-customs-design.md](../specs/2026-12-02-copy-customs-design.md)
 **源码：** `customs/src/lib/analysis/inspect.ts` · `signals.ts` · `types.ts`
 

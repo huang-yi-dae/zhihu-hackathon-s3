@@ -11,6 +11,8 @@
 | [auth/](./auth/README.md) | 登录分层索引（对照 Hackathon auth 任务书） |
 | [knowledge/](./knowledge/) | 项目 Wiki 知识库 |
 | [VERSION.md](./VERSION.md) | 产品版本 + PRD 版本变更账本 |
-| [plans/](./plans/) | 实现计划（实现阶段写入） |
+| [plans/](./plans/) | 实现计划（历史执行记录） |
+| [submissions/](./submissions/copy-customs-计划书.md) | 黑客松产品说明计划书 |
+| [research/](./research/2026-12-02-往届作品对比.md) | 选题与产品策略研究材料 |
 
 Agent 约束见仓库根 [AGENTS.md](../AGENTS.md)。

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>过海关 / 六方向缩略图</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9e9e4; color: #151715; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    .page { width: min(1500px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 48px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    p { margin: 0 0 22px; color: #565c56; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    figure { margin: 0; }
+    .thumb { height: 360px; overflow: hidden; border: 1px solid #c9ccc5; background: white; position: relative; }
+    .cap { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; font-size: 12px; }
+    .cap small { color: #565c56; font-size: 12px; }
+    .mini { height: 100%; padding: 18px; position: relative; }
+    .mini-nav { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 1; }
+    .mini-logo { font-weight: 900; }
+    .mini-title { margin-top: 26px; font-size: 25px; line-height: 1.15; font-weight: 850; letter-spacing: -.04em; }
+    .mini-copy { margin-top: 9px; font-size: 12px; line-height: 1.6; opacity: 1; }
+    .mini-btn { display: inline-block; margin-top: 14px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+    .t1 { background: #dde3de; color: #171916; font-family: "Noto Sans SC", "PingFang SC", sans-serif; }
+    .t1 .mini-title { font-size: 29px; }
+    .t1 .mini-btn { background: #ad382d; color: white; }
+    .t1 .paper { position: absolute; right: 18px; top: 54px; width: 42%; height: 190px; border: 1px solid #171916; background: #fbf9f2; padding: 12px; box-shadow: 7px 7px 0 rgba(0,0,0,.07); }
+    .t1 .paper p { color: #171916; font-size: 12px; margin: 10px 0; }
+    .t1 .stamp { position: absolute; right: 10px; bottom: 12px; border: 3px double #8a5610; color: #8a5610; padding: 7px; font-size: 16px; font-weight: 900; transform: rotate(-8deg); }
+    .t2 { background: #fff; color: #111; }
+    .t2 .mini-title { font-size: 27px; }
+    .t2 .mini-btn { background: #111; color: white; }
+    .t2 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+    .t2 .compare div { border-top: 3px solid #ad382d; padding-top: 8px; font-size: 12px; line-height: 1.6; }
+    .t2 .compare div:last-child { border-color: #2f6b4f; }
+    .t3 { background: #0a0f14; color: #f2f6f8; font-family: "Noto Sans SC", "PingFang SC", sans-serif; }
+    .t3 .mini-title { font-family: "Noto Sans SC", sans-serif; font-size: 26px; }
+    .t3 .mini-btn { background: #f4bd4f; color: #171207; }
+    .t3 .board { margin-top: 16px; border: 1px solid #2a3742; background: #111820; padding: 8px; }
+    .t3 .row { display: grid; grid-template-columns: 1.2fr .8fr .6fr; gap: 6px; padding: 7px 2px; border-bottom: 1px solid #2a3742; font-size: 12px; }
+    .t3 .row:last-child { border: 0; }
+    .t3 .red { color: #ff7164; } .t3 .amber { color: #f4bd4f; } .t3 .green { color: #59d49a; }
+    .t4 { background: #f7f7f2; color: #111; }
+    .t4 .mini-title { font-size: 30px; }
+    .t4 .mini-btn { border: 2px solid #111; }
+    .t4 .path { margin-top: 20px; display: grid; gap: 8px; }
+    .t4 .step { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .t4 .step b { width: 22px; height: 22px; display: grid; place-items: center; background: #111; color: white; }
+    .t5 { background: #d9eef2; color: #161816; }
+    .t5 .mini-title { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 26px; font-weight: 900; }
+    .t5 .mini-btn { background: #161816; color: white; }
+    .t5 .cultures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 18px; border-radius: 10px; overflow: hidden; }
+    .t5 .culture { border-top: 4px solid; padding: 8px 5px; background: white; color: #fff; font-size: 12px; line-height: 1.5; border-radius: 6px; }
+    .t5 .culture b { display: block; font-size: 14px; margin-bottom: 6px; }
+    .t5 .jp { border-color: #234e66; color: #fff; background: #234e66; } .t5 .kr { border-color: #a94338; color: #fff; background: #a94338; } .t5 .sea { border-color: #246c59; color: #fff; background: #246c59; }
+    .t6 { background: #eef3f0; color: #17352c; }
+    .t6 .mini-title { font-size: 25px; }
+    .t6 .mini-btn { background: #2f7d68; color: white; }
+    .t6 .chat { margin-top: 16px; display: grid; gap: 7px; }
+    .t6 .bubble { max-width: 82%; padding: 8px 10px; font-size: 12px; line-height: 1.5; background: white; border: 1px solid #cddbd4; }
+    .t6 .bubble.user { margin-left: auto; background: #2f7d68; color: white; border-color: #2f7d68; }
+    @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .thumb { height: 280px; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>过海关 Copy Customs / 六个前端方向</h1>
+    <p>同一产品内容，六种不同骨架。主方向：1 海关档案、3 夜航关口、5 文化色谱。</p>
+    <div class="grid">
+      <figure><div class="thumb"><div class="mini t1" data-thumb="1"><div class="mini-nav"><span class="mini-logo">过海关</span><span>今日关口 / 过关台</span></div><div class="mini-title">让文案，<br />过得了文化海关。</div><div class="mini-copy">通关章 / 雷点 / 本地化定稿 / 依据</div><span class="mini-btn">送检我的文案</span><div class="paper"><p>文案送检单</p><p>“这瓶精华100%治愈痘痘肌，七天见效。”</p><div class="stamp">扣关</div></div></div></div><figcaption class="cap"><strong>1 / 海关档案</strong><small>编辑网格 / 文档感 / 主方向 A</small></figcaption></figure>
+      <figure><div class="thumb"><div class="mini t2" data-thumb="2"><div class="mini-nav"><span class="mini-logo">过海关</span><span>审校台</span></div><div class="mini-title">好文案，<br />先过审校这一关。</div><div class="mini-copy">原文与定稿并置，雷点直接标在文本上。</div><span class="mini-btn">开始审校</span><div class="compare"><div>原文<br />100% 治愈痘痘肌<br />七天见效</div><div>定稿<br />帮助维持水润状态<br />效果因人而异</div></div></div></div><figcaption class="cap"><strong>2 / 瑞士审校台</strong><small>双栏对照 / 编辑 redline / 备选</small></figcaption></figure>
+      <figure><div class="thumb"><div class="mini t3" data-thumb="3"><div class="mini-nav"><span class="mini-logo">过海关 / NIGHT DESK</span><span>演示在线</span></div><div class="mini-title">今晚，你的文案要飞哪？</div><div class="mini-copy">市场是目的地，平台是航道，通关状态实时可见。</div><span class="mini-btn">进入过关台</span><div class="board"><div class="row"><span>日本 JP</span><span>TikTok</span><span class="red">扣关</span></div><div class="row"><span>韩国 KR</span><span>社群</span><span class="amber">补检</span></div><div class="row"><span>东南亚 SEA</span><span>X</span><span class="green">放行</span></div></div></div></div><figcaption class="cap"><strong>3 / 夜航关口</strong><small>航显 / 状态灯 / 主方向 B</small></figcaption></figure>
+      <figure><div class="thumb"><div class="mini t4" data-thumb="4"><div class="mini-nav"><span class="mini-logo">过海关</span><span>WAYFINDING</span></div><div class="mini-title">三步，<br />拿到可发布文案。</div><div class="mini-copy">粘贴文案、选择关口、领取定稿。</div><span class="mini-btn">开始过关</span><div class="path"><div class="step"><b>1</b>粘贴送检文案</div><div class="step"><b>2</b>选择市场与平台</div><div class="step"><b>3</b>复制通关定稿</div></div></div></div><figcaption class="cap"><strong>4 / 机场导视</strong><small>路径 / 大字 / 备选</small></figcaption></figure>
+      <figure><div class="thumb"><div class="mini t5" data-thumb="5"><div class="mini-nav"><span class="mini-logo">过海关</span><span>CULTURE SPECTRUM</span></div><div class="mini-title">同一句话，<br />三种文化命运。</div><div class="mini-copy">市场不是下拉框，而是三套真实文化坐标。</div><span class="mini-btn">送检我的文案</span><div class="cultures"><div class="culture jp"><b>日本</b>谨慎建议<br />真实使用感</div><div class="culture kr"><b>韩国</b>保留活力<br />校准亲昵度</div><div class="culture sea"><b>东南亚</b>分市场复核<br />语言与宗教</div></div></div></div><figcaption class="cap"><strong>5 / 文化色谱</strong><small>三市场并置 / 主方向 C</small></figcaption></figure>
+      <figure><div class="thumb"><div class="mini t6" data-thumb="6"><div class="mini-nav"><span class="mini-logo">过海关</span><span>GATEKEEPER</span></div><div class="mini-title">像问关员一样，<br />把文案问明白。</div><div class="mini-copy">渐进式对话，降低第一次使用的门槛。</div><span class="mini-btn">开始对话</span><div class="chat"><div class="bubble user">帮我去日本 TikTok 发这条文案。</div><div class="bubble">发现 2 个高风险表述：绝对化功效、具体见效周期。</div><div class="bubble">我可以给你一版更稳妥的本地化表达。</div></div></div></div><figcaption class="cap"><strong>6 / 关员对话</strong><small>对话式 / 低门槛 / 备选</small></figcaption></figure>
+    </div>
+  </main>
+</body>
+</html>

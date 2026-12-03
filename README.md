@@ -9,8 +9,8 @@
 | 入口 | 说明 |
 | --- | --- |
 | [docs/PRD.md](./docs/PRD.md) | 当前需求真源（PRD `0.1.0`） |
-| [docs/VERSION.md](./docs/VERSION.md) | 产品版本（`0.1.0`）+ PRD 版本账本 |
-| [docs/submissions/](./docs/submissions/copy-customs-计划书.md) | 黑客松产品说明计划书 |
+| [docs/VERSION.md](./docs/VERSION.md) | 产品版本（`0.1.2`）+ PRD 版本账本 |
+| [docs/submissions/copy-customs-计划书.md](./docs/submissions/copy-customs-计划书.md) | 黑客松产品说明计划书 |
 | [docs/specs/](./docs/specs/) | 设计 / 技术 spec |
 | [docs/knowledge/](./docs/knowledge/README.md) | 项目 Wiki |
 | [AGENTS.md](./AGENTS.md) | Agent 规则（含知识库与版本强制约定） |
@@ -21,7 +21,7 @@
 
 | 作品 | 赛道 | 状态 | 一句话 |
 | --- | --- | --- | --- |
-| **过海关 Copy Customs** | AI × 出海 | **主攻（产品 `0.1.0`，可运行）** | 推广文案进日·韩·东南亚文化海关——通关章 · 雷点 · 本地化定稿 |
+| **过海关 Copy Customs** | AI × 出海 | **主攻（产品 `0.1.2`，可运行）** | 推广文案进日·韩·东南亚文化海关——通关章 · 雷点 · 本地化定稿 |
 | 询盘医生 | AI × 出海 | 资产（目录未入库） | 外贸询盘 AI 首诊台 |
 | 知辨 | AI × 知识与探索 | 资产（目录未入库） | 观点光谱 · 思辨仪器 |
 | 看山伴侣 | AI × 陪伴与交互 | 资产（目录未入库） | 刘看山桌面陪伴 Agent |
@@ -46,8 +46,8 @@ zhihu-hackathon-s3/
 ```bash
 cd customs
 npm install
-copy .env.example .env.local.test
-copy .env.local.test .env.local
+cp .env.example .env.local.test   # Windows: copy .env.example .env.local.test
+cp .env.local.test .env.local     # Windows: copy .env.local.test .env.local
 npm run dev                   # http://localhost:3000
 ```
 
@@ -59,7 +59,7 @@ npm run dev                   # http://localhost:3000
 cd customs && npm test && npm run lint && npm run build
 ```
 
-产品与实现进度以 [`docs/VERSION.md`](./docs/VERSION.md) 与 [`docs/PRD.md`](./docs/PRD.md) 为准。
+产品与实现进度以 [`docs/VERSION.md`](./docs/VERSION.md)、[`docs/PRD.md`](./docs/PRD.md) 与 [`PROGRESS.md`](./PROGRESS.md) 为准。
 
 ## 赛事关键信息
 
@@ -90,12 +90,13 @@ cd customs && npm test && npm run lint && npm run build
 
 ## 项目进度
 
-**过海关（主攻 · 产品 `0.1.0`）**
+**过海关（主攻 · 产品 `0.1.2`）**
 - [x] 选题与方案一设计确认（文案海关 · 日/韩/东南亚）
 - [x] 根 `docs/` + `AGENTS.md` + Wiki + PRD/spec `0.1.0`
 - [x] 创建 `customs/` 并实现过关台（规则引擎 32 条 / 9 样本 / 三态降级 / 三页面 / 4 条 API）
 - [x] `npm test`（28 项）、`npm run lint`、`npm run build` 全绿
 - [x] 产品说明计划书
+- [x] 「瑞士审校台」亮色主题：严格栅格 / 朱红审校标记 / 原文定稿对照，1440 与 375 浏览器检查通过
 - [ ] 公网链接 / 演示视频
 
 **旧作资产**：询盘医生 / 知辨 / 看山伴侣在当前工作树中未入库（`zhijian/` 为空目录）；本轮默认不作为提交作品。

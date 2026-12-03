@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** L0 已实现（产品 `0.1.0`）；L1 / L2 仅留挂钩
+**状态：** L0 已实现（产品 `0.1.2`）；L1 / L2 仅留挂钩
 **索引：** [docs/auth/README.md](../auth/README.md)
 **源任务书：** `D:\Develop\Wiki\03_Output\Hackathon\auth`
 **源码：** `customs/src/lib/auth/anonymous.ts` · `useGateBook.ts` · `customs/src/app/api/auth/*`

@@ -5,7 +5,8 @@
 ## 文档位置
 
 - **不要**在 `customs/docs/` 新建主交付文档。PRD、spec、计划、知识库、版本账本一律写在仓库根 `docs/`。
-- 本目录只保留 `README.md`（运行说明）与本文件。
+- 主交付文档仍只写根 `docs/`；`customs/` 内允许保留 `README.md`、本文件，以及 `design-demos/`、`screenshots/` 过程产物。
+- 当前视觉真源：[docs/specs/2026-12-02-copy-customs-swiss-desk.md](../docs/specs/2026-12-02-copy-customs-swiss-desk.md)；历史探索材料不是需求真源。
 
 ## 版本
 

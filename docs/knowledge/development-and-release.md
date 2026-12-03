@@ -50,8 +50,8 @@
 ```bash
 cd customs
 npm install
-copy .env.example .env.local.test        # 按需改为 .env.local.production
-copy .env.local.test .env.local          # Next 只读 .env.local
+cp .env.example .env.local.test          # Windows: copy .env.example .env.local.test
+cp .env.local.test .env.local            # Windows: copy .env.local.test .env.local
 npm run dev
 npm test        # node:test + tsx，28 项
 npm run lint

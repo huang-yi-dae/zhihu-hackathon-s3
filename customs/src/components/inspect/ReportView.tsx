@@ -3,6 +3,7 @@ import { EngineBadge, EngineNote } from "./EngineBadge";
 import { EvidenceList } from "./EvidenceList";
 import { RewriteCompare } from "./RewriteCompare";
 import { RiskList } from "./RiskList";
+import { SignalScale } from "./SignalScale";
 import { Stamp } from "./Stamp";
 
 export function ReportView({
@@ -22,6 +23,7 @@ export function ReportView({
       <div className="px-1">
         <EngineNote engine={report.engine} />
       </div>
+      <SignalScale risks={report.risks} />
       <RiskList risks={report.risks} />
       <RewriteCompare
         original={original}

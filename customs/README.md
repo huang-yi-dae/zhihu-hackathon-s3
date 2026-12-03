@@ -3,7 +3,7 @@
 知乎黑客松 S3「AI × 出海」主攻作品的实现包。产品文档、PRD、spec、计划、版本账本统一在仓库根 `docs/`，本目录只放代码与运行说明。
 
 - 需求真源：[../docs/PRD.md](../docs/PRD.md)
-- 设计 spec：[../docs/specs/2026-12-02-copy-customs-design.md](../docs/specs/2026-12-02-copy-customs-design.md)
+- 设计 spec：[../docs/specs/2026-12-02-copy-customs-design.md](../docs/specs/2026-12-02-copy-customs-design.md) · [瑞士审校台](../docs/specs/2026-12-02-copy-customs-swiss-desk.md)
 - 实现计划：[../docs/plans/2026-12-02-copy-customs-implementation.md](../docs/plans/2026-12-02-copy-customs-implementation.md)
 - 版本账本：[../docs/VERSION.md](../docs/VERSION.md)
 
@@ -43,7 +43,7 @@ npm run dev                       # http://localhost:3000
 ```
 src/
 ├── app/                     # / · /inspect · /mine · api/*
-├── components/              # Navbar · inspect/* · mine/*
+├── components/              # Navbar · home/* · inspect/* · mine/*
 └── lib/
     ├── analysis/            # types · signals · inspect · preferences
     ├── data/samples.ts      # 9 条演示样本 + 预烘焙报告
@@ -52,6 +52,11 @@ src/
     ├── zhihu/client.ts      # 依据与热榜，mock / cli 双模
     └── auth/anonymous.ts    # L0 匿名身份（localStorage）
 ```
+
+## 过程产物
+
+- `design-demos/`：视觉方向探索、审批与打磨记录，属于过程材料，不是需求真源。
+- `screenshots/`：验收截图；当前主题截图在 `screenshots/swiss-desk/`。
 
 ## 诚实降级
 

@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** 已实现（产品 `0.1.0` / PRD `0.1.0`）
+**状态：** 已实现（产品 `0.1.2` / PRD `0.1.0`）
 
 ## 应用形态
 
@@ -16,7 +16,7 @@ customs/
 │   ├── page.tsx                  # / 今日关口
 │   ├── inspect/page.tsx          # /inspect 过关台（server，读 ?sample=）
 │   ├── mine/page.tsx             # /mine 我的关册
-│   ├── layout.tsx · globals.css  # 海关主题：宣纸底 + 印章红 / 通行绿
+│   ├── layout.tsx · globals.css  # 瑞士审校台：近白底 + 严格栅格 + 朱红审校标记
 │   └── api/
 │       ├── inspect/route.ts      # POST → InspectReport
 │       ├── samples/route.ts      # GET  → CopySample[]
@@ -25,7 +25,8 @@ customs/
 │       └── auth/{login,callback,logout}/route.ts  # L1/L2 挂钩，如实返回 501
 ├── src/components/
 │   ├── Navbar.tsx
-│   ├── inspect/{InspectForm,ReportView,Stamp,EngineBadge,RiskList,RewriteCompare,EvidenceList}.tsx
+│   ├── home/{ReviewDesk,EditorialFlow}.tsx
+│   ├── inspect/{InspectForm,ReportView,Stamp,SignalScale,EngineBadge,RiskList,RewriteCompare,EvidenceList}.tsx
 │   └── mine/GateBookPanel.tsx
 └── src/lib/
     ├── version.ts · version.test.ts        # PRODUCT_VERSION 与 package.json 一致性守卫
@@ -37,7 +38,7 @@ customs/
     └── auth/{anonymous.ts,useGateBook.ts}  # L0 匿名身份，useSyncExternalStore
 ```
 
-**文档不放在 `customs/docs/`**，统一在仓库根 `docs/`；`customs/` 内只保留 `README.md`（运行说明）与 `AGENTS.md`（本包约定）。
+**主交付文档不放在 `customs/docs/`**，统一在仓库根 `docs/`；`customs/` 内保留 `README.md`、`AGENTS.md`，以及 `design-demos/`、`screenshots/` 过程产物。
 
 ## 页面与数据流
 
@@ -46,7 +47,7 @@ customs/
   → GET /                 今日关口：fetchHotRisks() + sampleSummaries()
   → /inspect?sample=id    server component 预填样本，key 重建表单
   → POST /api/inspect     inspectCopy(): 规则 → 依据 → LLM → demo/rules
-  → 渲染 ReportView       Stamp → RiskList → RewriteCompare → EvidenceList
+  → 渲染 ReportView       Stamp → SignalScale → RiskList → RewriteCompare → EvidenceList
   → /mine                 useSyncExternalStore 读 localStorage 匿名关册
 ```
 

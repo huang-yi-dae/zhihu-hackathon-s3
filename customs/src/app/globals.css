@@ -1,22 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink-950: #10110f;
-  --color-ink-900: #1a1c19;
-  --color-ink-800: #262a26;
-  --color-ink-700: #3b4139;
-  --color-ink-500: #6b7366;
-  --color-paper-50: #f7f4ec;
-  --color-paper-100: #efe9db;
-  --color-paper-200: #e2d9c5;
-  --color-stamp-600: #b3342a;
-  --color-stamp-500: #c84435;
-  --color-pass-600: #2f6f4e;
-  --color-pass-500: #3d8a61;
-  --color-hold-600: #8f2a22;
-  --color-check-600: #a66a12;
+  --color-desk-50: #fafaf7;
+  --color-desk-100: #ffffff;
+  --color-desk-200: #f1f1ec;
+  --color-desk-300: #d9d9d2;
+  --color-desk-500: #6b6b66;
+  --color-desk-700: #3a3a36;
+  --color-desk-900: #111111;
+  --color-redline: #c43d32;
+  --color-pass: #2f6b4f;
+  --color-amber: #9a6412;
   --font-sans: ui-sans-serif, system-ui, "Noto Sans SC", "PingFang SC",
     "Microsoft YaHei", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 :root {
@@ -30,37 +27,52 @@ body {
 }
 
 body {
-  background-color: var(--color-paper-50);
-  background-image:
-    radial-gradient(
-      circle at 18% 12%,
-      rgba(179, 52, 42, 0.07),
-      transparent 42%
-    ),
-    radial-gradient(circle at 86% 4%, rgba(47, 111, 78, 0.07), transparent 38%);
-  color: var(--color-ink-900);
+  background-color: var(--color-desk-50);
+  color: var(--color-desk-900);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-.paper-card {
-  background-color: #fffdf7;
-  border: 1px solid var(--color-paper-200);
-  border-radius: 2px;
-  box-shadow: 0 1px 0 rgba(38, 42, 38, 0.04);
+::selection {
+  background: rgba(196, 61, 50, 0.18);
+  color: var(--color-desk-900);
+}
+
+.panel {
+  background-color: var(--color-desk-100);
+  border: 1px solid var(--color-desk-300);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.panel-soft {
+  background-color: var(--color-desk-200);
+  border: 1px solid var(--color-desk-300);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .hairline {
-  border-color: var(--color-paper-200);
+  border-color: var(--color-desk-300);
 }
 
-.stamp-ring {
-  border: 3px double currentColor;
-  border-radius: 6px;
-  letter-spacing: 0.22em;
+.signal-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  background: currentColor;
 }
 
 .mono-num {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+}
+
+.redline {
+  text-decoration: underline;
+  text-decoration-color: var(--color-redline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
