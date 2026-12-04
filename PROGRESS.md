@@ -1,7 +1,7 @@
 # 过海关 Copy Customs · 实现进度
 
 > 对照 [docs/plans/2026-12-02-copy-customs-implementation.md](./docs/plans/2026-12-02-copy-customs-implementation.md) 的 Task 1→9，以及后续两次视觉升级。
-> **状态：代码与本地验证完成，产品版本 `0.1.9`；本轮 CloudRun 部署与公网复验待执行，演示视频待补。**
+> **状态：代码、本地验证、CloudRun 部署与公网复验完成，产品版本 `0.1.9`；演示视频待补。**
 
 ## 与计划的偏离（已记录）
 
@@ -129,6 +129,19 @@
 | 复审修复 | ✅ | 响应体读完二次校验请求序号；demo + 实时依据如实标注；规则模式显示修改清单；复制结果 token 防竞态；撤销恢复报告；跨标签页偏好刷新；损坏记录过滤；存储失败提示；确认框焦点管理；长串换行 |
 | 浏览器主路径 | ✅ | Playwright 58/58 通过；覆盖响应体竞态、复制竞态、撤销恢复报告、规则修改清单、限流文案与 375/1440 布局；预期 429 已从控制台意外错误中排除 |
 | 图像人工抽查 | ⚠️ | 截图已保存到本机临时目录；当前宿主禁用图像读取，未完成人工视觉抽查 |
+
+## 0.1.9 CloudRun 部署与公网复验（2026-12-04）
+
+| 项 | 结果 | 证据 |
+| --- | --- | --- |
+| Git 发布 | ✅ | `690b454` 已推送 `origin/master` |
+| CloudRun 版本 | ✅ | `copy-customs-012`，状态 `normal`，流量 `100%` |
+| 公网页面 | ✅ | `/`、`/inspect`、`/mine` 均 HTTP 200，页面含产品版本 `0.1.9` |
+| 公网 API | ✅ | `/api/samples`、`/api/hot-risks`、`POST /api/inspect` 均 HTTP 200 |
+| 实时样本报告 | ✅ | `jp-tiktok-serum` → `engine=live`、`evidenceSource=live`、`verdict=hold`、7 条雷点、6 条依据 |
+| 实时自粘报告 | ✅ | 干净保湿文案 → `engine=live`、`evidenceSource=live`、`verdict=clear`、0 条雷点 |
+| 公网浏览器冒烟 | ✅ | 首页 0.1.9 / 改稿流程；样本自动出实时报告；口径、依据、扣关章、复制均正确；375 无横向溢出；无 pageerror |
+| 测试域名确认页 | ✅ | CloudBase 测试域名首次显示“确定访问”确认页；真实浏览器点击确认后正常进入应用 |
 
 ## 注意事项
 
