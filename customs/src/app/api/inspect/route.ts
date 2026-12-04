@@ -1,9 +1,47 @@
 import { inspectCopy } from "@/lib/analysis/inspect";
-import { isMarket, isPlatform } from "@/lib/analysis/types";
+import {
+  MAX_INSPECT_TEXT_LENGTH,
+  isMarket,
+  isPlatform,
+} from "@/lib/analysis/types";
 
 export const dynamic = "force-dynamic";
 
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const requestHits = new Map<string, { count: number; resetAt: number }>();
+
+function getClientKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || "unknown";
+}
+
+function consumeRateLimit(key: string): { ok: boolean; retryAfter: number } {
+  const now = Date.now();
+  const current = requestHits.get(key);
+  if (!current || current.resetAt <= now) {
+    requestHits.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return { ok: true, retryAfter: 0 };
+  }
+  if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return {
+      ok: false,
+      retryAfter: Math.max(1, Math.ceil((current.resetAt - now) / 1000)),
+    };
+  }
+  current.count += 1;
+  return { ok: true, retryAfter: 0 };
+}
+
 export async function POST(request: Request) {
+  const rateLimit = consumeRateLimit(getClientKey(request));
+  if (!rateLimit.ok) {
+    return Response.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -33,6 +71,12 @@ export async function POST(request: Request) {
 
   if (!text.trim() && !sampleId) {
     return Response.json({ error: "empty_text" }, { status: 400 });
+  }
+  if (text.length > MAX_INSPECT_TEXT_LENGTH) {
+    return Response.json(
+      { error: "text_too_long", maxLength: MAX_INSPECT_TEXT_LENGTH },
+      { status: 400 },
+    );
   }
 
   try {

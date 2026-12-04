@@ -1,15 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getSample, sampleSummaries, samples } from "./samples";
+import {
+  DEFAULT_SAMPLE_ID,
+  defaultSample,
+  getSample,
+  sampleSummaries,
+  samples,
+} from "./samples";
+import { runSignals } from "../analysis/signals";
 import { MARKETS, type Platform } from "../analysis/types";
 
-test("恰好 9 条样本，每个市场 3 条", () => {
-  assert.equal(samples.length, 9);
+test("恰好 10 条样本，每个市场至少 3 条且三市场全覆盖", () => {
+  assert.equal(samples.length, 10);
   for (const market of MARKETS) {
-    assert.equal(
-      samples.filter((s) => s.defaultMarket === market).length,
-      3,
-      `${market} 样本数应为 3`,
+    assert.ok(
+      samples.filter((s) => s.defaultMarket === market).length >= 3,
+      `${market} 样本数应至少 3`,
     );
   }
 });
@@ -41,7 +47,11 @@ test("预烘焙报告结构完整，engine 恒为 demo", () => {
   for (const sample of samples) {
     const report = sample.bakedReport;
     assert.equal(report.engine, "demo");
-    assert.ok(report.risks.length >= 1, `${sample.id} 至少 1 条雷点`);
+    if (report.verdict === "clear") {
+      assert.equal(report.risks.length, 0, `${sample.id} 放行样本不得带雷点`);
+    } else {
+      assert.ok(report.risks.length >= 1, `${sample.id} 至少 1 条雷点`);
+    }
     assert.ok(report.rewrite.length > 0);
     assert.ok(report.summary.length > 0);
     assert.ok(report.toneTips.length >= 2);
@@ -67,10 +77,31 @@ test("预烘焙雷点的 quote 必须逐字出自样本原文", () => {
   }
 });
 
-test("至少有一条扣关样本，且没有全是 clear", () => {
+test("三种判定齐备：至少各有 1 条 clear / hold / recheck", () => {
   const verdicts = samples.map((s) => s.bakedReport.verdict);
-  assert.ok(verdicts.includes("hold"));
-  assert.ok(verdicts.some((v) => v !== "clear"));
+  assert.ok(verdicts.includes("clear"), "缺少放行样本");
+  assert.ok(verdicts.includes("hold"), "缺少扣关样本");
+  assert.ok(verdicts.includes("recheck"), "缺少补检样本");
+  assert.ok(verdicts.some((v) => v !== "clear"), "不能全是放行");
+});
+
+test("放行样本的原文必须跑不出规则雷点", () => {
+  const clearSamples = samples.filter((s) => s.bakedReport.verdict === "clear");
+  assert.ok(clearSamples.length >= 1);
+  for (const sample of clearSamples) {
+    assert.deepEqual(
+      runSignals(sample.text, sample.defaultMarket),
+      [],
+      `${sample.id} 原文命中了规则，不应标为放行`,
+    );
+  }
+});
+
+test("默认预填样本存在且为扣关态", () => {
+  const sample = defaultSample();
+  assert.equal(sample.id, DEFAULT_SAMPLE_ID);
+  assert.equal(sample.bakedReport.verdict, "hold");
+  assert.ok(sample.bakedReport.risks.length >= 1);
 });
 
 test("sampleSummaries 不泄漏完整报告", () => {
@@ -78,6 +109,10 @@ test("sampleSummaries 不泄漏完整报告", () => {
   assert.equal(list.length, samples.length);
   for (const item of list) {
     assert.ok(!("bakedReport" in item));
-    assert.ok(item.riskCount >= 1);
+    const source = getSample(item.id)!;
+    assert.equal(item.riskCount, source.bakedReport.risks.length);
+    if (item.verdict !== "clear") {
+      assert.ok(item.riskCount >= 1, `${item.id} 非放行样本应有雷点`);
+    }
   }
 });

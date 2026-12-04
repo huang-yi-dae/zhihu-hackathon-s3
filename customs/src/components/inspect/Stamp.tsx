@@ -1,5 +1,5 @@
-import type { Verdict } from "@/lib/analysis/types";
-import { VERDICT_LABEL, VERDICT_NOTE } from "@/lib/analysis/types";
+import type { Market, Platform, Verdict } from "@/lib/analysis/types";
+import { MARKET_LABEL, PLATFORM_LABEL, VERDICT_LABEL, VERDICT_NOTE } from "@/lib/analysis/types";
 
 const STYLE: Record<Verdict, { ring: string; text: string; bg: string }> = {
   clear: {
@@ -22,10 +22,14 @@ const STYLE: Record<Verdict, { ring: string; text: string; bg: string }> = {
 export function Stamp({
   verdict,
   summary,
+  market,
+  platform,
   engineBadge,
 }: {
   verdict: Verdict;
   summary: string;
+  market: Market;
+  platform: Platform;
   engineBadge?: React.ReactNode;
 }) {
   const style = STYLE[verdict];
@@ -44,6 +48,7 @@ export function Stamp({
             <h2 className={`text-lg font-bold ${style.text}`}>通关章 / {VERDICT_LABEL[verdict]}</h2>
             {engineBadge}
           </div>
+          <p className="mt-1 text-xs text-desk-500">本次口径：{MARKET_LABEL[market]} / {PLATFORM_LABEL[platform]}</p>
           <p className="mt-1 text-sm text-desk-500">{VERDICT_NOTE[verdict]}</p>
           <p className="mt-3 text-base leading-7 text-desk-700">{summary}</p>
         </div>

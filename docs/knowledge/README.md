@@ -9,7 +9,7 @@
 | [产品与范围](./product.md) | 定位、用户、边界、后续与备选 |
 | [系统架构](./architecture.md) | 目录、页面、请求流、与旧三作关系 |
 | [过关流水线](./inspect-pipeline.md) | 规则 / 检索 / LLM、报告结构、样本 |
-| [知乎与大模型](./zhihu-and-llm.md) | 四类开放能力、三态降级、日志红线 |
+| [知乎与大模型](./zhihu-and-llm.md) | 知乎/全网搜索、热榜 mock、LLM 三态降级与日志红线 |
 | [身份与登录](./identity-and-auth.md) | L0–L3 分层、会话契约、未来 Auth Skill |
 | [开发与版本发布](./development-and-release.md) | 双环境 ENV.Local.*、版本轴、迁移门禁 |
 

@@ -1,16 +1,11 @@
 import type { Engine } from "@/lib/analysis/types";
-import { ENGINE_LABEL } from "@/lib/analysis/types";
+import { ENGINE_LABEL, ENGINE_NOTE } from "@/lib/analysis/types";
 
-const ENGINE_NOTE: Record<Engine, string> = {
-  live: "由已配置的 LLM 实时生成",
-  demo: "预置样本的演示报告，非实时生成",
-  rules: "无 LLM key，由本地规则引擎生成",
-};
-
+/** 三态是「数据来源」不是风险等级，配色统一中性灰，靠文字区分。 */
 const ENGINE_STYLE: Record<Engine, string> = {
-  live: "border-pass/50 text-pass",
-  demo: "border-amber/50 text-amber",
-  rules: "border-desk-500 text-desk-700",
+  live: "border-desk-300 text-desk-700",
+  demo: "border-desk-300 text-desk-700",
+  rules: "border-desk-300 text-desk-700",
 };
 
 export function EngineBadge({ engine }: { engine: Engine }) {
@@ -21,7 +16,6 @@ export function EngineBadge({ engine }: { engine: Engine }) {
     >
       <span className="signal-dot" />
       <span className="font-medium">{ENGINE_LABEL[engine]}</span>
-      <span className="font-mono opacity-70">engine={engine}</span>
     </span>
   );
 }

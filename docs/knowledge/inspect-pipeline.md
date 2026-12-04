@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** 已实现（产品 `0.1.2`）
+**状态：** 已实现（产品 `0.1.9`）
 **spec：** [2026-12-02-copy-customs-design.md](../specs/2026-12-02-copy-customs-design.md)
 **源码：** `customs/src/lib/analysis/inspect.ts` · `signals.ts` · `types.ts`
 
@@ -12,7 +12,7 @@
 inspectCopy(req)
  1. 取文本：req.text 或 sampleId 对应样本；为空抛 empty_text
  2. 规则层 runSignals(text, market)：命中必须带回原文 quote
- 3. 依据检索 searchEvidence(market, ruleIds)：zhihu mock / cli 双模，失败回落内置
+ 3. 依据检索 searchEvidenceDetailed(market, ruleReasons)：并行调用知乎开放平台知乎搜索/全网搜索，每个来源失败或无密钥时独立回落对应 mock，并返回 live / partial / mock 证据来源
  4. LLM 层 llmChat()：注入海关方法论；无 key 直接返回 null
  5. 解析 parseLlmReport()：
       - quote 不在原文中 → 丢弃该条（防编造引用）
@@ -23,11 +23,12 @@ inspectCopy(req)
 
 ## 报告结构
 
-`verdict` · `summary` · `risks[]` · `rewrite` · `toneTips[]` · `evidence[]` · `engine`
+`verdict` · `summary` · `risks[]` · `rewrite` · `toneTips[]` · `evidence[]` · `engine` · `evidenceSource?`
 
 - `verdict`：`clear` 放行 / `recheck` 补检 / `hold` 扣关
 - `risks[]`：`{id, severity, quote, reason, fix, marketTag}`
-- `engine`：`live` / `demo` / `rules`，见 [zhihu-and-llm.md](./zhihu-and-llm.md)
+- `engine`：`live` / `demo` / `rules`，界面统一显示「实时审校 / 演示报告 / 规则判定」，见 [zhihu-and-llm.md](./zhihu-and-llm.md)
+- `evidenceSource`：`live` / `partial` / `mock`，只描述依据来源，不单独决定报告 engine
 
 ## 判定规则
 
@@ -54,14 +55,24 @@ inspectCopy(req)
 
 ## 样本
 
-源码：`customs/src/lib/data/samples.ts`，**9 条**：3 市场 × 平台分散（每市场各 3 条，覆盖 TikTok / X / 海外社群 / 品牌对外），均含完整 `bakedReport`（`engine: "demo"`）。
+源码：`customs/src/lib/data/samples.ts`，**10 条**：3 市场 × 平台分散（jp 3 / kr 3 / sea 4，覆盖 TikTok / X / 海外社群 / 品牌对外），均含完整 `bakedReport`（`engine: "demo"`）。
 
-`samples.test.ts` 断言：数量、市场分布、平台分散度、id 唯一、报告结构完整、**每条 quote 逐字出自样本原文**、至少一条 `hold`。
+判定分布：7 `hold` + 2 `recheck` + 1 `clear`。放行样本 `sea-brand-clean-launch`（东南亚 · 品牌对外）文案故意写干净：无绝对化功效、无宗教与族群敏感、无贬低竞品、无催单，`risks` 为空数组，`rewrite` 为可直接发布的定稿版式。
+
+`samples.test.ts` 断言：数量与市场覆盖、平台分散度、id 唯一、报告结构完整（`clear` 必须 0 雷点，其余 ≥1）、**每条 quote 逐字出自样本原文**、三种判定（`clear` / `recheck` / `hold`）各至少一条、**放行样本原文跑 `runSignals` 必须零命中**、默认预填样本存在且为 `hold`。
+
+## 过关台入口、口径与滚动
+
+- `/inspect?sample=<id>` 进页面即自动送检；id 失效时回落默认扣关样本 `jp-tiktok-serum` 并说明。`/inspect?entry=<id>` 从本机关册回看并自动重查；无 query 时只预填，不自动送检。
+- 无 query 进入时恢复上次成功送检的市场 / 平台；样本与关册入口优先使用入口自带口径。偏好存 `localStorage` 的 `customs_preferences`，`savePreferences` 同步更新 `useSyncExternalStore` 快照，避免同页导航读到旧缓存。
+- 文案被手动修改后只清掉本地 `sampleId`，**不改写 URL**：改 URL 会让服务端按 query 或默认样本重新渲染并重挂载表单，刚输入的内容会被覆盖。
+- 报告固定保存提交时的文案与口径；当前输入或口径变化时显示过期提示，可一键按当前输入重查。报告下方可直接换市场 / 平台重查。
+- 送检成功后，只有用户没有自行滚动、没有继续输入、焦点不在编辑框时才滚到 `#customs-stamp`；系统偏好减少动效时直接跳转。清空会递增请求序号，使在飞响应作废，旧报告不会复活。
 
 ## 测试
 
 ```bash
-cd customs && npm test   # node:test + tsx，28 项
+cd customs && npm test   # node:test + tsx，49 项
 ```
 
-覆盖：版本一致性守卫、规则引擎（命中 / 不命中 / quote 真实性 / 市场隔离 / 严重度排序）、样本数据完整性、编排四条分支（demo / 换市场回落 rules / 自粘 rules / 空文本）、LLM 解析防编造与防降级。
+覆盖：版本一致性守卫、规则引擎（命中 / 不命中 / quote 真实性 / 市场隔离 / 严重度排序）、样本数据完整性、编排四条分支（demo / 换市场回落 rules / 自粘 rules / 空文本）与 demo + 实时依据、规则修改清单文案、LLM 解析防编造与防降级、知乎客户端无密钥/双来源/单边失败降级及 live / partial / mock 来源、关册损坏记录过滤与存储失败、依据来源组件文案、API 2000 字上限与 20 次/分钟基础限流。

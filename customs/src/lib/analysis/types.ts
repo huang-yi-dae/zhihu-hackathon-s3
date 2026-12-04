@@ -31,7 +31,11 @@ export interface InspectReport {
   toneTips: string[];
   evidence: Evidence[];
   engine: Engine;
+  /** 依据来源：live=知乎/全网搜索真实返回；partial=部分来源回落到内置示例；mock=全部内置示例。缺省视为演示依据（预烘焙报告）。 */
+  evidenceSource?: EvidenceSource;
 }
+
+export type EvidenceSource = "live" | "partial" | "mock";
 
 export interface InspectRequest {
   text: string;
@@ -48,6 +52,8 @@ export interface CopySample {
   defaultPlatform: Platform;
   bakedReport: InspectReport;
 }
+
+export const MAX_INSPECT_TEXT_LENGTH = 2000;
 
 export const MARKETS: readonly Market[] = ["jp", "kr", "sea"] as const;
 export const PLATFORMS: readonly Platform[] = [
@@ -89,9 +95,16 @@ export const SEVERITY_LABEL: Record<Severity, string> = {
 };
 
 export const ENGINE_LABEL: Record<Engine, string> = {
-  live: "实时",
-  demo: "演示数据",
-  rules: "规则引擎",
+  live: "实时审校",
+  demo: "演示报告",
+  rules: "规则判定",
+};
+
+/** 面向用户的解释；不暴露 key / 模型等实现细节。 */
+export const ENGINE_NOTE: Record<Engine, string> = {
+  live: "由大模型实时审校生成，同一文案多次结果可能略有差异。",
+  demo: "这是该样本的预置演示报告，不是实时生成。",
+  rules: "未接通实时审校，由内置规则逐条判定。",
 };
 
 export function isMarket(value: unknown): value is Market {

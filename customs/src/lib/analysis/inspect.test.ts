@@ -5,8 +5,9 @@ import { samples } from "../data/samples";
 import { runSignals } from "./signals";
 import type { InspectRequest } from "./types";
 
-// 测试环境确保无 key：验证的是「无 LLM 也能完整体验」
+// 测试环境确保无 key：验证的是「无 LLM / 知乎 API 也能完整体验」
 delete process.env.LLM_API_KEY;
+delete process.env.ZHIHU_ACCESS_SECRET;
 
 test("sampleId 且市场平台一致时走 demo 预烘焙", async () => {
   const sample = samples[0];
@@ -22,7 +23,7 @@ test("sampleId 且市场平台一致时走 demo 预烘焙", async () => {
   assert.ok(report.rewrite.length > 0);
 });
 
-test("全部 9 条样本都能产出 demo 报告", async () => {
+test("全部 10 条样本都能产出 demo 报告", async () => {
   for (const sample of samples) {
     const report = await inspectCopy({
       text: sample.text,
@@ -33,6 +34,20 @@ test("全部 9 条样本都能产出 demo 报告", async () => {
     assert.equal(report.engine, "demo", `${sample.id} 应为 demo`);
     assert.ok(report.evidence.length >= 1);
   }
+});
+
+test("放行样本走 demo 且不带雷点", async () => {
+  const sample = samples.find((s) => s.bakedReport.verdict === "clear")!;
+  const report = await inspectCopy({
+    text: sample.text,
+    market: sample.defaultMarket,
+    platform: sample.defaultPlatform,
+    sampleId: sample.id,
+  });
+  assert.equal(report.engine, "demo");
+  assert.equal(report.verdict, "clear");
+  assert.equal(report.risks.length, 0);
+  assert.ok(report.rewrite.length > 0);
 });
 
 test("样本换市场后不再使用预烘焙，落到 rules", async () => {
@@ -57,6 +72,58 @@ test("自粘高风险文案无 key 走 rules 且 risks>=1", async () => {
   assert.ok(report.rewrite.length > 0);
   assert.equal(report.verdict, "hold");
   assert.ok(report.toneTips.length >= 2);
+});
+
+test("规则模式给的是可执行修改清单，不冒充定稿也不暴露 LLM 配置术语", async () => {
+  const report = await inspectCopy({
+    text: "100%治愈，立竿见影的神药面膜",
+    market: "jp",
+    platform: "brand",
+  });
+  assert.equal(report.engine, "rules");
+  assert.match(report.rewrite, /【修改清单】/);
+  assert.doesNotMatch(report.rewrite, /未配置 LLM|规则层|规则改写清单/);
+});
+
+test("demo 报告保留真实证据时，evidenceSource 如实为 live", async () => {
+  const originalFetch = globalThis.fetch;
+  const sample = samples[0];
+  process.env.ZHIHU_ACCESS_SECRET = "test-secret";
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.includes("zhihu_search")) {
+      return Response.json({ Code: 0, Data: { Items: [{ Title: "真实知乎依据", Url: "https://www.zhihu.com/question/99" }] } });
+    }
+    return Response.json({ Code: 0, Data: { Items: [{ Title: "真实全网依据", Url: "https://example.com/99" }] } });
+  };
+  try {
+    const report = await inspectCopy({
+      text: sample.text,
+      market: sample.defaultMarket,
+      platform: sample.defaultPlatform,
+      sampleId: sample.id,
+    });
+    assert.equal(report.engine, "demo");
+    assert.equal(report.evidenceSource, "live");
+    assert.ok(report.evidence.some((item) => item.url.includes("question/99")));
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.ZHIHU_ACCESS_SECRET;
+  }
+});
+
+test("无 key 时报告如实标注依据来源为内置示例（mock）", async () => {
+  const rules = await inspectCopy({ text: "100%治愈，立竿见影的神药面膜", market: "jp", platform: "brand" });
+  assert.equal(rules.evidenceSource, "mock");
+  const sample = samples[0];
+  const demo = await inspectCopy({
+    text: sample.text,
+    market: sample.defaultMarket,
+    platform: sample.defaultPlatform,
+    sampleId: sample.id,
+  });
+  assert.equal(demo.engine, "demo");
+  assert.equal(demo.evidenceSource, "mock");
 });
 
 test("干净文案走 rules 并放行", async () => {

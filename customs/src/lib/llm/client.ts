@@ -11,7 +11,7 @@ export interface LlmMessage {
   content: string;
 }
 
-const DEFAULT_TIMEOUT_MS = 20000;
+const DEFAULT_TIMEOUT_MS = 60000;
 
 export function readLlmConfig(): LlmConfig | null {
   const apiKey = process.env.LLM_API_KEY?.trim();
@@ -62,7 +62,19 @@ export async function llmChat(
     });
 
     if (!response.ok) {
-      log("warn", `上游返回 ${response.status}，降级`);
+      const errorPayload = await response.json().catch(() => null) as {
+        error?: { code?: unknown; type?: unknown };
+      } | null;
+      const code = typeof errorPayload?.error?.code === "string"
+        ? errorPayload.error.code
+        : "unknown";
+      const type = typeof errorPayload?.error?.type === "string"
+        ? errorPayload.error.type
+        : "unknown";
+      log(
+        "warn",
+        `上游返回 ${response.status} model=${config.model} endpoint=${config.baseUrl} code=${code} type=${type}，降级`,
+      );
       return null;
     }
 

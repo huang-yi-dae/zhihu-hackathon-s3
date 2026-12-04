@@ -7,10 +7,11 @@ import {
   platformToneTips,
 } from "../framework/customs";
 import { llmChat } from "../llm/client";
-import { searchEvidence } from "../zhihu/client";
+import { searchEvidenceDetailed } from "../zhihu/client";
 import { ruleHintLines, runSignals } from "./signals";
 import type {
   Evidence,
+  EvidenceSource,
   InspectReport,
   InspectRequest,
   Risk,
@@ -28,7 +29,7 @@ function verdictFromRisks(risks: Risk[]): Verdict {
 
 function summaryFromRisks(risks: Risk[], verdict: Verdict): string {
   if (verdict === "clear") {
-    return "规则层未命中已知雷点，可按平台调性发布；建议发布前再人工确认一次事实性数据。";
+    return "本次检查未命中已知雷点，可按平台调性发布；建议发布前再人工确认一次事实性数据。";
   }
   const high = risks.filter((r) => r.severity === "high").length;
   const medium = risks.filter((r) => r.severity === "medium").length;
@@ -42,12 +43,12 @@ function summaryFromRisks(risks: Risk[], verdict: Verdict): string {
 
 function rulesRewrite(text: string, risks: Risk[]): string {
   if (!risks.length) {
-    return `${text}\n\n【规则层未发现雷点】可直接按平台调性微调语气后发布。`;
+    return `${text}\n\n【未发现已知雷点】可直接按平台调性微调语气后发布。`;
   }
   const steps = risks
     .map((risk, index) => `${index + 1}. 删改「${risk.quote}」→ ${risk.fix}`)
     .join("\n");
-  return `【规则改写清单】（未配置 LLM，以下为可执行修改步骤）\n${steps}\n\n【原文】\n${text}`;
+  return `【修改清单】以下为可执行修改步骤\n${steps}\n\n【原文】\n${text}`;
 }
 
 export function rulesFallback(
@@ -55,6 +56,7 @@ export function rulesFallback(
   req: InspectRequest,
   risks: Risk[],
   evidence: Evidence[],
+  evidenceSource: EvidenceSource = "mock",
 ): InspectReport {
   const verdict = verdictFromRisks(risks);
   return {
@@ -64,6 +66,7 @@ export function rulesFallback(
     rewrite: rulesRewrite(text, risks),
     toneTips: platformToneTips(req.platform, req.market),
     evidence,
+    evidenceSource,
     engine: "rules",
   };
 }
@@ -93,6 +96,7 @@ export function parseLlmReport(
   req: InspectRequest,
   ruleRisks: Risk[],
   evidence: Evidence[],
+  evidenceSource: EvidenceSource = "mock",
 ): InspectReport | null {
   let parsed: LlmShape;
   try {
@@ -162,6 +166,7 @@ export function parseLlmReport(
       ? toneTips
       : platformToneTips(req.platform, req.market),
     evidence,
+    evidenceSource,
     engine: "live",
   };
 }
@@ -174,9 +179,9 @@ export async function inspectCopy(req: InspectRequest): Promise<InspectReport> {
   }
 
   const ruleRisks = runSignals(text, req.market);
-  const evidence = await searchEvidence(
+  const { items: evidence, source: evidenceSource } = await searchEvidenceDetailed(
     req.market,
-    ruleRisks.map((risk) => risk.id),
+    ruleRisks.map((risk) => risk.reason),
   );
 
   const raw = await llmChat([
@@ -185,7 +190,7 @@ export async function inspectCopy(req: InspectRequest): Promise<InspectReport> {
   ]);
 
   if (raw) {
-    const live = parseLlmReport(raw, text, req, ruleRisks, evidence);
+    const live = parseLlmReport(raw, text, req, ruleRisks, evidence, evidenceSource);
     if (live) return live;
     console.warn("[过海关][inspect] LLM 输出不可用，降级到预烘焙 / 规则");
   }
@@ -198,9 +203,10 @@ export async function inspectCopy(req: InspectRequest): Promise<InspectReport> {
     return {
       ...sample.bakedReport,
       evidence: evidence.length ? evidence : sample.bakedReport.evidence,
+      evidenceSource: evidence.length ? evidenceSource : "mock",
       engine: "demo",
     };
   }
 
-  return rulesFallback(text, req, ruleRisks, evidence);
+  return rulesFallback(text, req, ruleRisks, evidence, evidenceSource);
 }

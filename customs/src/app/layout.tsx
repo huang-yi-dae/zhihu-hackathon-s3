@@ -22,7 +22,7 @@ export default function RootLayout({
         <footer className="border-t border-desk-900 bg-desk-50">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-desk-500 sm:px-6">
             <span>过海关 Copy Customs / 知乎黑客松 S3 / AI × 出海</span>
-            <span className="mono-num">v{PRODUCT_VERSION} / L0 免登录可用</span>
+            <span className="mono-num">v{PRODUCT_VERSION} / 无需登录</span>
           </div>
         </footer>
       </body>

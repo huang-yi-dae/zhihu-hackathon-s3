@@ -53,18 +53,40 @@ npm install
 cp .env.example .env.local.test          # Windows: copy .env.example .env.local.test
 cp .env.local.test .env.local            # Windows: copy .env.local.test .env.local
 npm run dev
-npm test        # node:test + tsx，28 项
+npm test        # node:test + tsx，49 项
 npm run lint
 npm run build
 ```
 
 > 本机首次 `npm install` 若在依赖解析阶段长时间停滞，使用 `npm install --legacy-peer-deps` 并确保 `NODE_ENV` 非 `production`（否则 devDependencies 会被跳过）。
 
+## CloudBase CloudRun 部署
+
+- 环境：`dae-d3g1pq9igc83322ae`（上海）
+- 服务：`copy-customs`
+- 公网地址：https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com
+- 构建：Dockerfile 多阶段构建，Node.js 22，Next.js standalone
+- 运行：`PORT=3000`、`HOSTNAME=0.0.0.0`
+- 规格：`0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`
+- 密钥：仅 CloudRun 环境变量 `LLM_API_KEY` / `ZHIHU_ACCESS_SECRET`；本地 `.env.local.test` / `.env.local.production` 均 gitignore
+
+重新部署（在 `customs/` 目录）：
+
+```bash
+npm run prepare:cloudrun
+npm run deploy:cloudrun
+```
+
+`prepare:cloudrun` 只复制 Docker 构建必需文件到 `.cloudrun-staging/`，并强制拒绝任何 `.env*`。CloudBase CLI 的 `cloudrun deploy` 不读取 `.gitignore` / `.dockerignore` 来排除上传文件，因此不能直接用 `--source .`。
+
+已有服务时 CLI 会询问是否灰度发布；常规发布选择“否”，成功后自动切换全量流量。
+
 ## 黑客松交付检查
 
 - [x] 免登录主路径可运行（本地 `npm run build` + `next start` 已验证 `/`、`/inspect`、`/mine` 均 200）
 - [x] 产品说明计划书：[docs/submissions/copy-customs-计划书.md](../submissions/copy-customs-计划书.md)
-- [ ] 公网可运行链接 / 演示视频（待部署）
+- [x] 公网可运行链接：https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com
+- [ ] 演示视频
 - [x] `VERSION.md`、PRD、知识库与代码一致
 - [x] `.env.example` 齐全；`.env.local*` 已 gitignore，密钥未入库
 - [x] 无持久化 schema，账本已标明「无需迁移」

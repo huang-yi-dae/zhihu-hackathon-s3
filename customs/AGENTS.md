@@ -18,7 +18,7 @@
 - 主路径 L0 免登录，`/inspect` 不得要求登录。
 - 无 key 必须可完整体验；`engine` 只能是 `live` / `demo` / `rules`，禁止虚标实时。
 - 规则命中必须带原文 `quote`；LLM 返回的 `quote` 不在原文中即丢弃。
-- 密钥只进 `.env.local*`（已 gitignore），不进代码、日志、git。
+- 密钥只进 `.env.local*`（已 gitignore）或 CloudRun 环境变量，不进代码、日志、git。
 - 视觉上不用紫色渐变主视觉、不堆 emoji 图标。
 
 ## 验收

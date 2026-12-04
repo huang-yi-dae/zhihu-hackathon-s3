@@ -38,6 +38,13 @@ body {
   color: var(--color-desk-900);
 }
 
+/* 键盘焦点可见：鼠标点击不显示，Tab 导航时用朱红描边 */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-redline);
+  outline-offset: 2px;
+}
+
 .panel {
   background-color: var(--color-desk-100);
   border: 1px solid var(--color-desk-300);

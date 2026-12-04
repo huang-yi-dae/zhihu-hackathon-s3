@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** 已实现（产品 `0.1.2`）
+**状态：** 已实现（产品 `0.1.9`）
 **源码：** `customs/src/lib/zhihu/client.ts` · `customs/src/lib/llm/client.ts`
 
 ## 知乎能力
@@ -10,19 +10,19 @@
 | 能力 | 产品用途 | 当前实现 |
 | --- | --- | --- |
 | 热榜 | 今日关口「今日雷区」 | `fetchHotRisks()`，内置 mock 卡片，接口回传 `source: "mock"` |
-| 知乎搜索 | 跨境文案 / 踩坑经验依据 | `searchEvidence()`，按市场返回内置依据（`via: "zhihu"`） |
-| 全网搜索 | 政策与敏感点补充 | 同上（`via: "web"`） |
+| 知乎搜索 | 跨境文案 / 踩坑经验依据 | `searchEvidenceDetailed()` 调用知乎开放平台 `zhihu_search`，返回真实回答/文章（`via: "zhihu"`） |
+| 全网搜索 | 政策与敏感点补充 | `searchEvidenceDetailed()` 并行调用 `global_search`（`via: "web"`） |
 | 直答 Agent | 实时过关报告 | 未接入；当前实时路径只走直连 LLM |
 | OAuth | 我的关册偏好 | L2 挂钩，`/api/auth/*` 如实返回 501 |
 
-`isZhihuCliEnabled()` 同时要求 `ZHIHU_CLI_ENABLED=true` 与非空 `ZHIHU_CLI_PATH`。**cli 模式本版本未接入**：即使配置了也会回落内置依据并打印说明日志，不伪造 cli 调用结果。首页「今日雷区」标注来源，界面上不会把 mock 说成实时抓取。
+服务端通过 `ZHIHU_ACCESS_SECRET` 调用知乎开放平台 HTTP API，请求头使用 Bearer 鉴权与秒级 `X-Request-Timestamp`。知乎搜索与全网搜索并行执行、按 URL 去重；每个来源在无密钥、超时、鉴权失败、配额耗尽或空结果时独立回落对应 mock。`searchEvidenceDetailed()` 同时返回 `evidenceSource`：全部真实为 `live`、部分真实为 `partial`、全部回落为 `mock`。日志只输出来源状态、错误类别和命中数量，不输出 Secret、查询词或完整响应。首页「今日雷区」仍为人工策划 mock 卡片，接口如实返回 `source: "mock"`。知乎搜索只更新依据来源，不单独把报告 `engine` 标为 `live`。
 
 ## 大模型
 
 - OpenAI 兼容直连：`LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`
 - `readLlmConfig()` 读不到 `LLM_API_KEY` 时直接返回 `null`，不发请求、不等待
 - Prompt 注入海关方法论（`framework/customs.ts`）：安全 → 文化 → 平台调性 → 改写
-- 请求超时 20s；非 2xx、空响应、解析失败一律降级，不抛给用户
+- 请求超时 60s；非 2xx、空响应、解析失败一律降级，不抛给用户
 
 ### 两道防编造闸门
 
@@ -33,14 +33,14 @@
 
 | engine | 条件 | 界面文案 |
 | --- | --- | --- |
-| `live` | 配置了 key 且返回可用 JSON | 实时 |
-| `demo` | 演示样本且 market/platform 未改 | 演示数据 |
-| `rules` | 其余情况 | 规则引擎 |
+| `live` | 配置了 key 且返回可用 JSON | 实时审校 |
+| `demo` | 演示样本且 market/platform 未改 | 演示报告 |
+| `rules` | 其余情况 | 规则判定 |
 
-`EngineBadge` 组件在通关章旁同时显示中文标注与 `engine=xxx` 原值。
+`EngineBadge` 只显示中文产品标注，不向用户暴露 `engine=xxx`。`EngineNote` 说明当前判定方式；`EvidenceList` 另行说明依据是实时检索、部分实时还是内置示例，两种来源不混为一谈。
 
 ## 红线（已落实）
 
 - 禁止虚标实时：`engine` 由代码路径决定，不由前端传参
-- 禁止日志打印密钥：`llm/client.ts` 只打印 `model` 名与状态码，不打印 key 与完整 prompt
-- 无 key 必须可完整体验：`inspect.test.ts` 在删除 `LLM_API_KEY` 的环境下断言 demo / rules 两条路径均可产出完整报告
+- 禁止日志打印密钥：`llm/client.ts` 失败时只打印模型、端点、HTTP 状态与错误类型；知乎客户端只打印市场、来源状态与命中数量，不打印 Access Secret、查询词或完整响应
+- 无 key 必须可完整体验：`inspect.test.ts` 在删除 `LLM_API_KEY` / `ZHIHU_ACCESS_SECRET` 的环境下断言 demo / rules 两条路径均可产出完整报告

@@ -9,6 +9,9 @@ out/
 build/
 next-env.d.ts
 
+# CloudRun safe deployment staging
+.cloudrun-staging/
+
 # 环境文件：双环境源文件与 Next 实际加载的工作副本都不得提交
 .env
 .env.local

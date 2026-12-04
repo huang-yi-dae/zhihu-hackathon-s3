@@ -27,7 +27,7 @@ npm run dev                       # http://localhost:3000
 | ENV.Local.Production | `.env.local.production` | ignore |
 | Next 工作副本 | `.env.local` | ignore |
 
-规则：两套环境源文件按需复制成 `.env.local` 再启动；密钥只进本地文件，不进代码、日志与 git。切换环境时必须显式复制，禁止默默连生产。
+规则：两套环境源文件按需复制成 `.env.local` 再启动；密钥只进本地文件或 CloudRun 环境变量，不进代码、日志与 git。切换环境时必须显式复制，禁止默默连生产。
 
 ## 脚本
 
@@ -35,8 +35,11 @@ npm run dev                       # http://localhost:3000
 | --- | --- |
 | `npm run dev` | 本地开发 |
 | `npm run build` | 生产构建 |
+| `npm start` | 生产服务启动（standalone） |
 | `npm run lint` | ESLint |
-| `npm test` | `node:test` + tsx 跑规则引擎 / 样本 / 编排 / 版本守卫用例 |
+| `npm run prepare:cloudrun` | 生成不含 `.env*` 的安全 CloudRun staging 目录 |
+| `npm run deploy:cloudrun` | 从安全 staging 目录部署 CloudRun |
+| `npm test` | `node:test` + tsx 跑规则引擎 / 样本 / 编排 / 知乎客户端 / API 路由 / 版本守卫用例 |
 
 ## 目录
 
@@ -46,10 +49,10 @@ src/
 ├── components/              # Navbar · home/* · inspect/* · mine/*
 └── lib/
     ├── analysis/            # types · signals · inspect · preferences
-    ├── data/samples.ts      # 9 条演示样本 + 预烘焙报告
+    ├── data/samples.ts      # 10 条演示样本 + 预烘焙报告（含 1 条放行示例）
     ├── framework/customs.ts # 海关方法论与 prompt
     ├── llm/client.ts        # OpenAI 兼容客户端（无 key 直接降级）
-    ├── zhihu/client.ts      # 依据与热榜，mock / cli 双模
+    ├── zhihu/client.ts      # 知乎开放平台搜索 + 热榜 mock，失败降级
     └── auth/anonymous.ts    # L0 匿名身份（localStorage）
 ```
 
@@ -64,11 +67,29 @@ src/
 
 | engine | 条件 |
 | --- | --- |
-| `live` | 配置了 `LLM_API_KEY` 且上游返回可用 JSON |
-| `demo` | 点击演示样本且市场 / 平台未改动，返回预烘焙报告 |
-| `rules` | 其余情况，由本地规则引擎生成 |
+| `live` | 配置了 `LLM_API_KEY` 且上游返回可用 JSON；界面显示「实时审校」 |
+| `demo` | 点击演示样本且市场 / 平台未改动，返回预烘焙报告；界面显示「演示报告」 |
+| `rules` | 其余情况，由本地规则引擎生成；界面显示「规则判定」 |
 
 规则层命中的高危雷点不会被 LLM 结论降级为放行；LLM 给出的 `quote` 若不在原文中会被丢弃。
+
+## CloudBase CloudRun 部署
+
+- 环境：`dae-d3g1pq9igc83322ae`（上海）
+- 服务：`copy-customs`
+- 公网地址：https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com
+- 运行方式：Next.js `output: "standalone"` + 多阶段 Dockerfile，Node.js 22
+- 容器端口：`3000`，监听 `0.0.0.0`
+- 资源规格：`0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`
+
+第三方 LLM 密钥只通过 CloudRun 环境变量 `LLM_API_KEY` 注入；知乎开放平台凭证只通过 `ZHIHU_ACCESS_SECRET` 注入，均不进入代码、镜像或 ZIP。未配置 LLM 时自动使用 `demo` / `rules`；知乎/全网搜索按来源独立降级到 mock。本地环境文件 `.env.local.test` 与 `.env.local.production` 均被 gitignore，按需复制为 `.env.local` 后启动。
+
+部署时必须从安全 staging 目录上传，避免 CloudBase CLI 把本地 `.env*` 打进源码 ZIP：
+
+```bash
+npm run prepare:cloudrun
+npm run deploy:cloudrun
+```
 
 ## 登录水位
 

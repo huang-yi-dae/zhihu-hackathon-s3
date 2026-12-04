@@ -1,4 +1,7 @@
-/** 演示样本与预烘焙报告（Task 4）：3 市场 × 3 平台调性，共 9 条 */
+/**
+ * 演示样本与预烘焙报告（Task 4）：3 市场 × 平台分散，共 10 条。
+ * 其中 9 条为「故意踩雷」样本（hold / recheck），第 10 条为干净的放行样本（clear）。
+ */
 
 import type { CopySample, Evidence } from "../analysis/types";
 
@@ -53,6 +56,13 @@ const EV_SEA_SKIN: Evidence = {
   title: "美白叙事在东南亚为什么会翻车",
   url: "https://www.zhihu.com/search?q=%E4%B8%9C%E5%8D%97%E4%BA%9A%20%E7%BE%8E%E7%99%BD%20%E8%90%A5%E9%94%80%20%E4%BA%89%E8%AE%AE",
   via: "web",
+};
+
+const EV_SEA_ECOM: Evidence = {
+  title: "东南亚电商上市公告怎么写：认证、成分与退换口径",
+  url: "https://www.zhihu.com/search?q=%E4%B8%9C%E5%8D%97%E4%BA%9A%20%E7%94%B5%E5%95%86%20%E5%B9%BF%E5%91%8A%20%E5%90%88%E8%A7%84",
+  via: "zhihu",
+  author: "知乎搜索 · 东南亚电商",
 };
 
 const EV_SEA_GAMBLE: Evidence = {
@@ -581,10 +591,41 @@ export const samples: CopySample[] = [
       evidence: [EV_SEA_HALAL, EV_SEA_SKIN],
     },
   },
+  {
+    id: "sea-brand-clean-launch",
+    title: "东南亚 · 品牌对外 · 上市通知（放行示例）",
+    text: "【上市通知】椰子水润手霜在印尼与马来西亚同步上线。配方以椰子水与甘油为主，针对空调房与频繁洗手后的干燥问题。产品已取得 halal 认证，证书编号印在包装背面，配方不含动物源成分与酒精。30ml 便携装，建议洗手后取两泵涂抹，吸收时间与体感因人而异。退换货按当地电子商务法规与平台规则办理，流程见商品页说明。",
+    defaultMarket: "sea",
+    defaultPlatform: "brand",
+    bakedReport: {
+      verdict: "clear",
+      summary:
+        "宗教、族群、肤色与绝对化宣称均未触碰；认证、成分与退换口径都写明出处，可按平台节奏直接发布。",
+      engine: "demo",
+      risks: [],
+      rewrite:
+        "【上市通知】椰子水润手霜 · 印尼 / 马来西亚同步上线\n\n配方以椰子水与甘油为主，针对空调房与频繁洗手后的干燥、紧绷问题设计。\n已取得 halal 认证，证书编号印在包装背面；配方不含动物源成分与酒精。\n规格 30ml 便携装，建议洗手后取两泵，由手背推至指缝；吸收时间与体感因人而异。\n退换货依照当地电子商务法规与平台规则办理，申请流程见商品页说明。\n产品问询请通过官方客服渠道联系。",
+      toneTips: [
+        "东南亚市场：认证状态与成分来源写清楚，比形容词更有说服力",
+        "口径统一、可被追责，所有宣称可举证",
+        "避免形容词堆砌与竞品影射",
+        "标注适用范围、条件与免责说明",
+      ],
+      evidence: [EV_SEA_ECOM, EV_SEA_HALAL],
+    },
+  },
 ];
+
+/** 无 query 进入过关台时预填的默认样本（扣关态，演示价值最高）。 */
+export const DEFAULT_SAMPLE_ID = "jp-tiktok-serum";
 
 export function getSample(id: string): CopySample | undefined {
   return samples.find((sample) => sample.id === id);
+}
+
+/** 默认预填样本；id 若被改坏则回落到第一条，保证过关台始终有演示内容。 */
+export function defaultSample(): CopySample {
+  return getSample(DEFAULT_SAMPLE_ID) ?? samples[0];
 }
 
 /** 列表视图用的精简样本（不含完整预烘焙报告）。 */
