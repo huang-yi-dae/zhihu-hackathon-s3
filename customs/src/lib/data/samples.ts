@@ -3,76 +3,85 @@
  * 其中 9 条为「故意踩雷」样本（hold / recheck），第 10 条为干净的放行样本（clear）。
  */
 
-import type { CopySample, Evidence } from "../analysis/types";
+import type { CopySample, Evidence, InspectReport, Risk } from "../analysis/types";
+import { matchEvidenceIds, normalizeReport } from "../analysis/report";
 
-const EV_JP_YAKKIHO: Evidence = {
+type LegacyEvidence = Omit<Evidence, "id">;
+type LegacyRisk = Omit<Risk, "confidence" | "evidenceIds">;
+type LegacyReport = Omit<InspectReport, "risks" | "evidence" | "confidence"> & {
+  risks: LegacyRisk[];
+  evidence: LegacyEvidence[];
+};
+type LegacySample = Omit<CopySample, "bakedReport"> & { bakedReport: LegacyReport };
+
+const EV_JP_YAKKIHO: LegacyEvidence = {
   title: "在日本做化妆品推广，哪些效果词是药机法不让说的？",
   url: "https://www.zhihu.com/search?q=%E6%97%A5%E6%9C%AC%E8%8D%AF%E6%9C%BA%E6%B3%95%20%E5%8C%96%E5%A6%86%E5%93%81%20%E5%B9%BF%E5%91%8A",
   via: "zhihu",
   author: "知乎搜索 · 跨境合规",
 };
 
-const EV_JP_TONE: Evidence = {
+const EV_JP_TONE: LegacyEvidence = {
   title: "日本消费者为什么反感「催单式」带货话术",
   url: "https://www.zhihu.com/search?q=%E6%97%A5%E6%9C%AC%20%E8%90%A5%E9%94%80%20%E8%AF%9D%E6%9C%AF%20%E7%A6%81%E5%BF%8C",
   via: "zhihu",
   author: "知乎搜索 · 出海运营",
 };
 
-const EV_JP_STEALTH: Evidence = {
+const EV_JP_STEALTH: LegacyEvidence = {
   title: "日本「ステマ規制」：未标注的推广内容会怎样",
   url: "https://www.zhihu.com/search?q=%E6%97%A5%E6%9C%AC%20%E6%9A%97%E5%B9%BF%E5%91%8A%20%E8%A7%84%E5%88%B6",
   via: "web",
 };
 
-const EV_KR_AD: Evidence = {
+const EV_KR_AD: LegacyEvidence = {
   title: "韩国表示广告法对「医疗类比」和保证性效果的限制",
   url: "https://www.zhihu.com/search?q=%E9%9F%A9%E5%9B%BD%20%E8%A1%A8%E7%A4%BA%E5%B9%BF%E5%91%8A%E6%B3%95%20%E5%8C%BB%E7%BE%8E",
   via: "zhihu",
   author: "知乎搜索 · 韩国电商",
 };
 
-const EV_KR_IDOL: Evidence = {
+const EV_KR_IDOL: LegacyEvidence = {
   title: "「明星同款」在韩国的肖像与广告风险",
   url: "https://www.zhihu.com/search?q=%E9%9F%A9%E5%9B%BD%20%E6%98%8E%E6%98%9F%E5%90%8C%E6%AC%BE%20%E8%82%96%E5%83%8F%E6%9D%83",
   via: "web",
 };
 
-const EV_KR_BODY: Evidence = {
+const EV_KR_BODY: LegacyEvidence = {
   title: "韩国社媒对身材与外貌焦虑营销的反弹",
   url: "https://www.zhihu.com/search?q=%E9%9F%A9%E5%9B%BD%20%E5%A4%96%E8%B2%8C%E7%84%A6%E8%99%91%20%E8%90%A5%E9%94%80",
   via: "zhihu",
   author: "知乎搜索 · 品牌传播",
 };
 
-const EV_SEA_HALAL: Evidence = {
+const EV_SEA_HALAL: LegacyEvidence = {
   title: "东南亚穆斯林市场的 halal 与宗教禁忌清单",
   url: "https://www.zhihu.com/search?q=%E4%B8%9C%E5%8D%97%E4%BA%9A%20halal%20%E8%90%A5%E9%94%80%20%E7%A6%81%E5%BF%8C",
   via: "zhihu",
   author: "知乎搜索 · 东南亚电商",
 };
 
-const EV_SEA_SKIN: Evidence = {
+const EV_SEA_SKIN: LegacyEvidence = {
   title: "美白叙事在东南亚为什么会翻车",
   url: "https://www.zhihu.com/search?q=%E4%B8%9C%E5%8D%97%E4%BA%9A%20%E7%BE%8E%E7%99%BD%20%E8%90%A5%E9%94%80%20%E4%BA%89%E8%AE%AE",
   via: "web",
 };
 
-const EV_SEA_ECOM: Evidence = {
+const EV_SEA_ECOM: LegacyEvidence = {
   title: "东南亚电商上市公告怎么写：认证、成分与退换口径",
   url: "https://www.zhihu.com/search?q=%E4%B8%9C%E5%8D%97%E4%BA%9A%20%E7%94%B5%E5%95%86%20%E5%B9%BF%E5%91%8A%20%E5%90%88%E8%A7%84",
   via: "zhihu",
   author: "知乎搜索 · 东南亚电商",
 };
 
-const EV_SEA_GAMBLE: Evidence = {
+const EV_SEA_GAMBLE: LegacyEvidence = {
   title: "泰国 / 印尼广告审核里的博彩与王室红线",
   url: "https://www.zhihu.com/search?q=%E6%B3%B0%E5%9B%BD%20%E5%B9%BF%E5%91%8A%20%E5%AE%A1%E6%A0%B8%20%E7%8E%8B%E5%AE%A4",
   via: "zhihu",
   author: "知乎搜索 · 投放合规",
 };
 
-export const samples: CopySample[] = [
+const SAMPLE_DEFINITIONS: LegacySample[] = [
   {
     id: "jp-tiktok-serum",
     title: "日本 · TikTok · 精华带货口播",
@@ -129,7 +138,10 @@ export const samples: CopySample[] = [
         },
       ],
       rewrite:
-        "换季出油、上妆卡粉的那几天，我会在晚间护理里加这瓶精华。\n质地偏水，推开两下就吸收，第二天上妆服帖一些。\n配方里是 5% 烟酰胺 + 神经酰胺，主打润泽与肤感均匀，使用体感因人而异。\n敏感肌建议先做耳后试用。目前日本仓有货，有需要的各位可以收藏备用。\n#PR 品牌赠品",
+        "这瓶精华面向日常护理场景。\n使用感受因人而异，建议先做局部试用。\n[待补充：适用肤质与使用方法]",
+      translation:
+        "この美容液は日常のケアに向いています。\n使用感には個人差があります。まずは少量を肌に塗布してお試しください。\n[待補充：適した肌質と使用方法]",
+      translationLanguage: "ja",
       toneTips: [
         "日本市场：药机法口径下，化妆品不得宣称治疗、治愈、祛斑",
         "前 3 秒给出具体场景或问题，不要先报品牌名",
@@ -171,7 +183,10 @@ export const samples: CopySample[] = [
         },
       ],
       rewrite:
-        "换了这只 20000mAh 充电宝，主要是冲 65W PD 输出和双口同充。\n实测给 14 寸笔记本从 20% 充到 80% 约 50 分钟，机身温度控制在可接受范围。\n通过 PSE 认证，内置过温与过流保护；长时间大功率输出时仍建议散热环境下使用。\n规格与实测条件写在图二，供各位参考。\n#PR",
+        "通过 PSE 认证，实测 65W 输出稳定。#PR",
+      translation:
+        "このモバイルバッテリーはPSE認証を取得しており、65W出力が安定することを確認しています。#PR",
+      translationLanguage: "ja",
       toneTips: [
         "日本市场：药机法口径以外，景品表示法同样限制最上级与比较表达",
         "一条讲一件事，克制用词，少堆形容词",
@@ -236,7 +251,10 @@ export const samples: CopySample[] = [
         },
       ],
       rewrite:
-        "【新品上市】保湿护理系列，日本市场限定规格\n\n配方以神经酰胺与氨基酸保湿成分为主，针对干燥季节的肌肤润泽护理设计。\n第三方机构刺激性测试中未见明显刺激反应（测试条件见产品页）。\n适用人群：18 岁以上，敏感肌请先做局部试用。\n套装为三件装，数量有限，售完即止。\n退换货依照特定商取引法与平台规则执行，详见商品页说明。",
+        "本品为日常护理方案。限量发售。\n适用人群与退换条件请见商品页说明。\n[待补充：适用人群与退换条件]",
+      translation:
+        "本品は日常ケア向けのセットです。数量限定で発売します。\n対象となる方と返品・交換条件は商品ページをご確認ください。\n[待補充：対象者と返品条件]",
+      translationLanguage: "ja",
       toneTips: [
         "日本市场：化妆品效能表述须落在药机法允许范围内",
         "口径统一、可被追责，所有宣称可举证",
@@ -296,7 +314,7 @@ export const samples: CopySample[] = [
         },
       ],
       rewrite:
-        "换季时最明显的问题是上妆卡粉，我把这支安瓶加进了晚间步骤。\n质地是轻薄水感，按两泵推开，大约一分钟吸收。\n成分表里写明 2% 烟酰胺与泛醇，主打保湿与肤感均匀，个体差异明显。\n敏感肌先做局部试用，不建议与高浓度酸类叠加。\n本条为品牌提供样品的付费合作内容。#광고",
+        "这瓶安瓶用于日常护理。\n使用感受因人而异，建议先做局部试用。\n[待补充：适用肤质与使用方法]",
       toneTips: [
         "韩国市场：表示广告法口径下不得宣称医疗功效与保证性效果",
         "前 3 秒给出具体场景或问题，不要先报品牌名",
@@ -360,7 +378,7 @@ export const samples: CopySample[] = [
         },
       ],
       rewrite:
-        "分享一套我们团队整理的韩语学习计划，面向备考 TOPIK 3-4 级的上班族。\n内容包含 12 周学习路径、每周 2 小时的听力训练安排，以及可下载的词汇表。\n过去三期学员中，坚持完成 10 周以上的人里有约六成在模考中提高了一个等级；效果因人而异，不做保证。\n免费资料可在官网表单获取，我们只收集邮箱，用于发送课程文件，随时可退订。\n利益披露：我是课程团队成员。",
+        "这套课程适合有学习计划的用户。\n课程内容与报名方式请见官方说明。\n[待补充：课程内容与报名方式]",
       toneTips: [
         "韩国市场：表示广告法要求广告关系明确标注，避免伪素人推荐",
         "先给可用信息，再提产品，避免硬广开场",
@@ -423,7 +441,7 @@ export const samples: CopySample[] = [
         },
       ],
       rewrite:
-        "【渠道公告】保湿系列韩国上市说明\n\n本系列由我方研发团队与首尔本地实验室共同完成配方测试，针对干燥与换季肤感问题设计。\n成分、含量与第三方测试报告编号已在商品页公开，欢迎核对。\n退换货按照电子商务相关法规与平台规则执行；卫生类开封商品的例外情形在商品页单独列明。\n如有合作或媒体问询，请通过官方邮箱联系。",
+        "本品用于日常护肤。\n使用方法与退换条件请见官方说明。\n[待补充：使用方法与退换条件]",
       toneTips: [
         "韩国市场：避免族群概括与对立式表述",
         "口径统一、可被追责，所有宣称可举证",
@@ -486,7 +504,7 @@ export const samples: CopySample[] = [
         },
       ],
       rewrite:
-        "热带天气里，洗完澡三分钟内涂身体乳，吸收会明显更快。\n这瓶质地偏清爽，不黏，夏天穿长裤也不会糊住。\n主要成分是烟酰胺与泛醇，目标是改善肤色不均和干燥粗糙，不是改变肤色本身。\n已通过 halal 认证（证书编号见商品页），配方不含酒精成分。\n有小规格可以先试，适合第一次用的人。#ad",
+        "这瓶身体乳用于日常护理。\n使用感受因人而异，建议先做局部试用。\n[待补充：适用肤质与使用方法]",
       toneTips: [
         "东南亚市场：宗教与清真敏感，避免把信仰行为用作营销比喻",
         "前 3 秒给出具体场景或问题，不要先报品牌名",
@@ -541,7 +559,7 @@ export const samples: CopySample[] = [
         },
       ],
       rewrite:
-        "我们在东南亚上线了一款定投型理财工具，面向有稳定现金流的用户。\n产品由持牌机构发行，牌照编号与托管银行信息在官网披露。\n历史年化区间与最大回撤数据已公开，过往表现不代表未来收益，投资有风险。\n最低起投额与赎回规则写在产品说明书第 3 节，建议先看完再决定。\n本条为推广内容。",
+        "这是一款理财工具。\n产品结构、风险说明与赎回规则请见官方说明书。\n[待补充：产品结构、风险说明与赎回规则]",
       toneTips: [
         "东南亚市场：避免赌博式话术与夸张收益承诺",
         "一条讲一件事，克制用词，少堆形容词",
@@ -581,7 +599,7 @@ export const samples: CopySample[] = [
         },
       ],
       rewrite:
-        "招募 50 位试吃伙伴：新口味脆片（海苔 / 香辣两种）。\n这条产品线通过 halal 认证，证书编号在包装背面，配方不含猪源与酒精成分。\n单包 20g，便携装，适合通勤时间紧张、午休较短的上班族。\n报名在官方表单填写姓名与收件地址，仅用于寄样，活动结束后 30 天内删除。\n收到样品后欢迎在本帖回复真实感受，好评差评都可以。",
+        "新品脆片招募试吃。\n想参与的朋友请通过官方表单报名。\n[待补充：报名方式与试吃安排]",
       toneTips: [
         "东南亚市场：宗教与清真敏感，成分与比喻都要提前核对",
         "先给可用信息，再提产品，避免硬广开场",
@@ -604,7 +622,7 @@ export const samples: CopySample[] = [
       engine: "demo",
       risks: [],
       rewrite:
-        "【上市通知】椰子水润手霜 · 印尼 / 马来西亚同步上线\n\n配方以椰子水与甘油为主，针对空调房与频繁洗手后的干燥、紧绷问题设计。\n已取得 halal 认证，证书编号印在包装背面；配方不含动物源成分与酒精。\n规格 30ml 便携装，建议洗手后取两泵，由手背推至指缝；吸收时间与体感因人而异。\n退换货依照当地电子商务法规与平台规则办理，申请流程见商品页说明。\n产品问询请通过官方客服渠道联系。",
+        "【上市通知】椰子水润手霜在印尼与马来西亚同步上线。\n\n配方以椰子水与甘油为主，针对空调房与频繁洗手后的干燥、紧绷问题设计。\n已取得 halal 认证，证书编号印在包装背面；配方不含动物源成分与酒精。\n30ml 便携装，建议洗手后取两泵，由手背推至指缝；吸收时间与体感因人而异。\n退换货依照当地电子商务法规与平台规则办理，申请流程见商品页说明。\n产品问询请通过官方客服渠道联系。",
       toneTips: [
         "东南亚市场：认证状态与成分来源写清楚，比形容词更有说服力",
         "口径统一、可被追责，所有宣称可举证",
@@ -615,6 +633,24 @@ export const samples: CopySample[] = [
     },
   },
 ];
+
+export const samples: CopySample[] = SAMPLE_DEFINITIONS.map((sample) => {
+  const report = normalizeReport(sample.bakedReport, {
+    market: sample.defaultMarket,
+    engine: "demo",
+    evidenceSource: "mock",
+  });
+  return {
+    ...sample,
+    bakedReport: {
+      ...report,
+      risks: report.risks.map((risk) => ({
+        ...risk,
+        evidenceIds: matchEvidenceIds(risk, report.evidence),
+      })),
+    },
+  };
+});
 
 /** 无 query 进入过关台时预填的默认样本（扣关态，演示价值最高）。 */
 export const DEFAULT_SAMPLE_ID = "jp-tiktok-serum";

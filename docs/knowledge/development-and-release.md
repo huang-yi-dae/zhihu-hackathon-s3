@@ -24,15 +24,15 @@
 | ENV.Local.Test | `.env.local.test` | 禁止提交 |
 | ENV.Local.Production | `.env.local.production` | 禁止提交 |
 
-- `.env.example` 只列键名与说明。  
-- 测试与生产的 LLM/知乎/OAuth redirect/DB 必须可分离。  
+- `.env.example` 只列键名与说明。
+- 测试与生产的 LLM/知乎/OAuth redirect/DB 必须可分离。
 - 文档与脚本写清加载哪一套，避免误用生产。
 
 ## 版本轴（自 `0.0.0`）
 
-1. **产品版本**：可交付小功能 +patch；里程碑 +minor；方向推翻 +major。实现后同步 `customs/package.json` 与 `PRODUCT_VERSION`。  
-2. **PRD 版本**：需求实质改版时递增；改前快照进 `docs/prd/`。  
-3. **账本**：追加 `docs/VERSION.md`。  
+1. **产品版本**：可交付小功能 +patch；里程碑 +minor；方向推翻 +major。实现后同步 `customs/package.json` 与 `PRODUCT_VERSION`。
+2. **PRD 版本**：需求实质改版时递增；改前快照进 `docs/prd/`。
+3. **账本**：追加 `docs/VERSION.md`。
 
 ## 推送前迁移门禁
 
@@ -53,7 +53,7 @@ npm install
 cp .env.example .env.local.test          # Windows: copy .env.example .env.local.test
 cp .env.local.test .env.local            # Windows: copy .env.local.test .env.local
 npm run dev
-npm test        # node:test + tsx，87 项（含 38 项 OAuth / 会话 / auth 路由）
+npm test        # node:test + tsx，160 项（含 38 项 OAuth / 会话 / auth 路由）
 npm run lint
 npm run build
 ```
@@ -69,7 +69,8 @@ npm run build
 - 运行：`PORT=3000`、`HOSTNAME=0.0.0.0`
 - 规格：`0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`
 - 密钥：仅 CloudRun 环境变量 `LLM_API_KEY` / `ZHIHU_ACCESS_SECRET` / `ZHIHU_OAUTH_APP_ID` / `ZHIHU_OAUTH_APP_SECRET` / `ZHIHU_OAUTH_REDIRECT_URI` / 可选 `AUTH_SESSION_SECRET`；本地 `.env.local.test` / `.env.local.production` 均 gitignore
-- 产品 `0.2.0` 已部署（`copy-customs-013`）；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过
+- 公网当前为产品 `0.3.0`；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过
+- 产品 `0.3.0` 已部署并通过 160 项测试 / lint / build；公网实时样本复验通过，**无需迁移**
 
 重新部署（在 `customs/` 目录）：
 
@@ -91,4 +92,5 @@ npm run deploy:cloudrun
 - [x] `VERSION.md`、PRD、知识库与代码一致
 - [x] `.env.example` 齐全；`.env.local*` 已 gitignore，密钥未入库
 - [x] 无持久化 schema，账本已标明「无需迁移」
+- [x] 产品 `0.3.0`：证据锚点 / 置信度 / 事实校验 / 日本语定稿；未修改知乎 OAuth 代码
 - [x] 知乎 OAuth 真实授权联调（授权、刷新保持、退出清除、重新登录均通过）

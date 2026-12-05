@@ -17,7 +17,7 @@ cp .env.local.test .env.local     # Next 只读 .env.local
 npm run dev                       # http://localhost:3000
 ```
 
-**不配置任何 key 也能完整体验**：首页点演示样本 → `/inspect` 出 `engine=demo` 报告；自己粘贴文案 → `engine=rules` 规则报告。
+**不配置任何 key 也能完整体验**：首页点演示样本 → `/inspect` 出 `engine=demo` 报告；自己粘贴文案 → `engine=rules` 规则报告。产品 `0.3.0` 起，报告展示稳定证据锚点、风险 / 整体置信度与安全事实校验；日本样本额外提供日文定稿。
 
 如需知乎登录，在本地环境文件配置 `ZHIHU_OAUTH_APP_ID`、`ZHIHU_OAUTH_APP_SECRET`、`ZHIHU_OAUTH_REDIRECT_URI`；可选 `AUTH_SESSION_SECRET`。未配置时点击「知乎登录」会回到首页并显示 `not_configured`，不影响免登录主路径。
 
@@ -41,7 +41,7 @@ npm run dev                       # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run prepare:cloudrun` | 生成不含 `.env*` 的安全 CloudRun staging 目录 |
 | `npm run deploy:cloudrun` | 从安全 staging 目录部署 CloudRun |
-| `npm test` | `node:test` + tsx 跑规则引擎 / 样本 / 编排 / 知乎客户端 / OAuth 配置与会话 / auth 路由 / inspect API / 版本守卫用例 |
+| `npm test` | `node:test` + tsx 跑规则引擎 / 报告归一化与置信度 / 事实校验 / 样本 / 编排 / prompt / 知乎客户端 / 组件 / OAuth 配置与会话 / auth 路由 / inspect API / 版本守卫用例（160 项） |
 
 ## 目录
 
@@ -75,10 +75,10 @@ src/
 | engine | 条件 |
 | --- | --- |
 | `live` | 配置了 `LLM_API_KEY` 且上游返回可用 JSON；界面显示「实时审校」 |
-| `demo` | 点击演示样本且市场 / 平台未改动，返回预烘焙报告；界面显示「演示报告」 |
+| `demo` | 样本存在且市场 / 平台 / 归一化文本均一致，返回预烘焙报告；界面显示「演示报告」 |
 | `rules` | 其余情况，由本地规则引擎生成；界面显示「规则判定」 |
 
-规则层命中的高危雷点不会被 LLM 结论降级为放行；LLM 给出的 `quote` 若不在原文中会被丢弃。
+规则层命中的高危雷点不会被 LLM 结论降级为放行；同一 `quote` 合并时规则字段优先且严重度取更高值；LLM 给出的 `quote` 若不在原文中会被丢弃，伪造证据 id 会被过滤，新增无依据事实的改写会整份降级。
 
 ## CloudBase CloudRun 部署
 
@@ -100,4 +100,4 @@ npm run deploy:cloudrun
 
 ## 登录水位
 
-当前为 **L0 免登录主路径 + 知乎 L2 可选登录**（产品 `0.2.0`）：匿名 ID、关册与偏好仍存 `localStorage`，刷新保持，不上传服务端。知乎 OAuth 已实现授权、浏览器绑定且 10 分钟有效的签名 state、换 Token、用户拉取、7 天签名 HttpOnly 会话、`/api/auth/me`、同源校验 `logout`，以及登录 / 回调各 20 次/分钟基础 IP 限流；state 不是服务端原子消费，防重放主要依赖知乎授权码一次性与 state 校验。Navbar 与关册身份卡会显示登录态，但不谎称关册云同步。真实知乎授权联调与部署仍待人工验证；L1 邮箱登录与观猹未实现。详见 [../docs/auth/README.md](../docs/auth/README.md)。
+当前为 **L0 免登录主路径 + 知乎 L2 可选登录**（能力始于产品 `0.2.0`，当前产品 `0.3.0`）：匿名 ID、关册与偏好仍存 `localStorage`，刷新保持，不上传服务端。知乎 OAuth 已实现授权、浏览器绑定且 10 分钟有效的签名 state、换 Token、用户拉取、7 天签名 HttpOnly 会话、`/api/auth/me`、同源校验 `logout`，以及登录 / 回调各 20 次/分钟基础 IP 限流；state 不是服务端原子消费，防重放主要依赖知乎授权码一次性与 state 校验。Navbar 与关册身份卡会显示登录态，但不谎称关册云同步。真实知乎授权、刷新保持、退出清除与重新登录均已通过；L1 邮箱登录与观猹未实现。详见 [../docs/auth/README.md](../docs/auth/README.md)。

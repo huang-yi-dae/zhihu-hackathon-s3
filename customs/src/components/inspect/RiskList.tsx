@@ -36,6 +36,25 @@ export function RiskList({ risks }: { risks: Risk[] }) {
                     {SEVERITY_LABEL[risk.severity]}
                   </span>
                   {category && <span className="text-xs text-desk-500">{category}</span>}
+                  <span className="mono-num text-xs text-desk-500">
+                    置信度 {Math.round(risk.confidence * 100)}%
+                  </span>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-desk-500">关联依据</span>
+                  {risk.evidenceIds.length ? (
+                    risk.evidenceIds.map((evidenceId) => (
+                      <a
+                        key={evidenceId}
+                        href={`#evidence-${evidenceId}`}
+                        className="break-all border border-desk-300 px-2 py-1 font-mono text-[11px] text-desk-700 underline decoration-desk-300 underline-offset-2 hover:border-redline hover:text-redline"
+                      >
+                        {evidenceId}
+                      </a>
+                    ))
+                  ) : (
+                    <span className="text-desk-500">暂无关联依据，请人工复核</span>
+                  )}
                 </div>
                 <blockquote className="mt-2 break-words border-l-2 border-redline bg-desk-50 px-3 py-2 text-sm text-desk-900">
                   {risk.quote}

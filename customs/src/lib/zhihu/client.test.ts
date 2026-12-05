@@ -60,6 +60,38 @@ test("依据来源诚实标注：无密钥 mock、双边成功 live、单边回�
   restore();
 });
 
+test("实时查询只拼接调用方给出的窄关键词，不追加宽泛合规词", async () => {
+  process.env.ZHIHU_ACCESS_SECRET = "test-secret";
+  const queries: string[] = [];
+  globalThis.fetch = async (input) => {
+    queries.push(new URL(String(input)).searchParams.get("Query") ?? "");
+    return Response.json({ Code: 0, Data: { Items: [] } });
+  };
+  try {
+    await searchEvidenceDetailed("jp", ["药机法", "效果词"]);
+    assert.deepEqual(queries, ["日本 药机法 效果词", "日本 药机法 效果词"]);
+  } finally {
+    restore();
+  }
+});
+
+test("没有窄关键词时不发起实时请求，直接回落 mock", async () => {
+  process.env.ZHIHU_ACCESS_SECRET = "test-secret";
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return Response.json({ Code: 0, Data: { Items: [] } });
+  };
+  try {
+    const result = await searchEvidenceDetailed("jp", []);
+    assert.equal(calls, 0);
+    assert.equal(result.source, "mock");
+    assert.ok(result.items.length >= 1);
+  } finally {
+    restore();
+  }
+});
+
 test("配置 Access Secret 后并行调用知乎与全网搜索并映射来源", async () => {
   process.env.ZHIHU_ACCESS_SECRET = "test-secret";
   const urls: string[] = [];
@@ -96,6 +128,40 @@ test("配置 Access Secret 后并行调用知乎与全网搜索并映射来源",
     assert.ok(urls.some((url) => url.includes("global_search")));
     assert.ok(evidence.some((item) => item.via === "zhihu" && item.author === "测试作者"));
     assert.ok(evidence.some((item) => item.via === "web" && item.url === "https://example.com/law"));
+  } finally {
+    restore();
+  }
+});
+
+test("内置与实时依据都带稳定 id，实时编号按来源独立递增", async () => {
+  delete process.env.ZHIHU_ACCESS_SECRET;
+  const mock = await searchEvidenceDetailed("jp", ["医疗功效"]);
+  assert.ok(mock.items.every((item) => /^ev-builtin-/.test(item.id)));
+  assert.equal(new Set(mock.items.map((item) => item.id)).size, mock.items.length);
+
+  process.env.ZHIHU_ACCESS_SECRET = "test-secret";
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.includes("zhihu_search")) {
+      return Response.json({ Code: 0, Data: { Items: [
+        { Title: "知乎依据一", Url: "https://www.zhihu.com/question/101" },
+        { Title: "知乎依据二", Url: "https://www.zhihu.com/question/102" },
+      ] } });
+    }
+    return Response.json({ Code: 0, Data: { Items: [
+      { Title: "全网依据一", Url: "https://example.com/101" },
+    ] } });
+  };
+  try {
+    const live = await searchEvidenceDetailed("jp", ["医疗功效"]);
+    assert.deepEqual(
+      live.items.filter((item) => item.via === "zhihu").map((item) => item.id),
+      ["ev-live-zhihu-1", "ev-live-zhihu-2"],
+    );
+    assert.deepEqual(
+      live.items.filter((item) => item.via === "web").map((item) => item.id),
+      ["ev-live-web-1"],
+    );
   } finally {
     restore();
   }

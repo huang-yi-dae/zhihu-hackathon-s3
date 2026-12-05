@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** 产品 `0.2.0` / PRD `0.1.4` 已实现；知乎 OAuth 真实联调与本次部署待人工验证
+**状态：** 产品 `0.3.0` / PRD `0.1.5` 已部署；公网实时样本已验证中文审校稿、日文定稿、可信度与证据 ID，知乎 OAuth 真实联调已通过
 
 ## 应用形态
 
@@ -32,7 +32,7 @@ customs/
 │   └── mine/GateBookPanel.tsx
 └── src/lib/
     ├── version.ts · version.test.ts        # PRODUCT_VERSION 与 package.json 一致性守卫
-    ├── analysis/{types,signals,inspect,preferences}.ts (+ *.test.ts)
+    ├── analysis/{types,signals,inspect,report,facts,preferences}.ts (+ *.test.ts)
     ├── data/samples.ts (+ samples.test.ts)
     ├── framework/customs.ts                # 海关方法论与 prompt 构造
     ├── llm/client.ts                       # OpenAI 兼容，无 key 直接返回 null
@@ -54,7 +54,7 @@ customs/
   → GET /                 今日关口：fetchHotRisks() + sampleSummaries()
   → /inspect?sample=id    server component 预填样本并自动送检；?entry=id 从本机关册回看
   → POST /api/inspect     inspectCopy(): 规则 → 依据 → LLM → demo/rules
-  → 渲染 ReportView       Stamp → SignalScale → RiskList → RewriteCompare → EvidenceList → ReinspectBar
+  → 渲染 ReportView       Stamp → 整体置信度 → SignalScale → RiskList → RewriteCompare（日本三栏）→ EvidenceList → ReinspectBar
   → /mine                 useSyncExternalStore 读 localStorage 匿名关册与上次口径；AuthProvider 显示知乎登录态
   → /api/auth/login       写签名 state Cookie 并 302 到知乎
   → /api/auth/callback    校验 state → 换 Token → 拉用户 → 写 customs_session
@@ -65,6 +65,8 @@ customs/
 ## 关键约定
 
 - 报告 `engine` 为 `live` / `demo` / `rules`，界面统一显示「实时审校 / 演示报告 / 规则判定」；依据另有 `evidenceSource`，详见 [zhihu-and-llm.md](./zhihu-and-llm.md)
+- 证据 id 同时用于 LLM 引用白名单与报告内锚点；风险置信度和整体置信度只作人工复核辅助
+- demo 必须通过样本存在性、市场 / 平台与归一化文本一致性校验；实时改写含无依据事实时整份降级
 - 前端用请求序号作废旧响应；报告保存提交时文案与口径，当前输入变化时标记过期；等待期不抢用户视口
 - 密钥不上客户端、不进日志；本地用 `.env.local.test` / `.env.local.production` 复制成 `.env.local`；线上 `LLM_API_KEY` / `ZHIHU_ACCESS_SECRET` / `ZHIHU_OAUTH_*` / 可选 `AUTH_SESSION_SECRET` 仅通过环境变量注入
 - 知乎 OAuth 与搜索凭证分离：`ZHIHU_ACCESS_SECRET` 禁止复用于 OAuth 或会话签名；state 与 session 使用域分离 HMAC 密钥
@@ -76,7 +78,7 @@ customs/
 
 ## 部署形态
 
-CloudBase CloudRun（环境 `dae`，服务 `copy-customs`）使用 Next.js standalone 多阶段 Docker 镜像。容器监听 `3000`，规格为 `0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`，公网地址为 `https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com`。产品 `0.2.0` 已部署（版本 `copy-customs-013`）；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过。
+CloudBase CloudRun（环境 `dae`，服务 `copy-customs`）使用 Next.js standalone 多阶段 Docker 镜像。容器监听 `3000`，规格为 `0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`，公网地址为 `https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com`。公网当前为产品 `0.3.0`；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过。0.3.0 公网实时样本已验证中文审校稿、日文定稿、可信度与证据 ID。
 
 第三方 LLM 密钥只通过 CloudRun 环境变量注入；代码、镜像和归档包不包含密钥。无密钥时仍以 `demo` / `rules` 完整体验。
 

@@ -3,6 +3,7 @@
 import {
   MARKET_LABEL,
   PLATFORM_LABEL,
+  type Evidence,
   type Market,
   type Platform,
 } from "../analysis/types";
@@ -93,23 +94,33 @@ ${PLATFORM_TONE[platform].map((item) => `- ${item}`).join("\n")}
 
 输出要求：
 1. 只输出一个 JSON 对象，不要代码块、不要解释性前后缀。
-2. 结构：{"verdict":"clear|recheck|hold","summary":"一句话结论","risks":[{"severity":"high|medium|low","quote":"原文片段","reason":"为何在该市场有风险","fix":"怎么改"}],"rewrite":"可直接发布的本地化中文定稿","toneTips":["平台语气建议"]}
-3. risks 里的 quote 必须逐字摘自原文，禁止改写或编造。
-4. 没有高危问题时 verdict 用 clear，不要为了凑风险而编造。
-5. rewrite 必须保留原文卖点，不得新增未提供的数据、奖项或认证。`;
+2. 结构：{"verdict":"clear|recheck|hold","summary":"一句话结论","risks":[{"severity":"high|medium|low","confidence":0.0,"quote":"原文片段","reason":"为何在该市场有风险","fix":"怎么改","evidenceIds":["可用依据id"]}],"rewrite":"可直接发布的本地化中文定稿","toneTips":["平台语气建议"]${market === "jp" ? ',"translation":"与中文定稿同义的日文定稿"' : ""}}
+3. risks 里的 quote 必须逐字摘自原文，禁止改写或编造；confidence 必须是 0 到 1 的数字。
+4. evidenceIds 只能引用用户消息中列出的可用依据 id；没有可支持依据时使用空数组，禁止编造 id。
+5. verdict 不得低于 risks 计算出的严重度；没有高危问题时可用 clear，不要为了凑风险而编造。
+6. rewrite 必须保留原文卖点，不得新增未提供的数据、百分比、奖项、认证、测试结果、库存、赠品、PR 关系或成分事实；原文没有的信息必须写成 [待补充：具体缺失信息]，不能自行补齐。
+7. ${market === "jp" ? "translation 必须是与中文定稿同义的日文，不得新增中文定稿没有的事实；缺失信息保留 [待补充：...]。" : "不要输出 translation 字段。"}`;
 }
 
 export function buildInspectUserPrompt(
   text: string,
   ruleHints: string[],
+  evidence: Evidence[] = [],
 ): string {
   const hints = ruleHints.length
     ? `规则引擎已标注的疑似雷点（供参考，可修正）：\n${ruleHints
         .map((hint) => `- ${hint}`)
         .join("\n")}`
     : "规则引擎未命中已知雷点，请独立判断。";
+  const evidenceBlock = evidence.length
+    ? `可用依据（只能引用以下 id）：\n${evidence
+        .map((item) => `- ${item.id}｜${item.via === "zhihu" ? "知乎" : "全网"}｜${item.title}｜${item.url}`)
+        .join("\n")}`
+    : "可用依据：无。evidenceIds 必须使用空数组。";
 
   return `${hints}
+
+${evidenceBlock}
 
 待检文案：
 """

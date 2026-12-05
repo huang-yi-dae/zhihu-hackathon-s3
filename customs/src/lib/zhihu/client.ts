@@ -17,17 +17,20 @@ export interface HotRisk {
 const MOCK_EVIDENCE: Record<Market, Evidence[]> = {
   jp: [
     {
+      id: "ev-builtin-jp-yakkiho",
       title: "日本药机法：化妆品广告能说和不能说的效果词",
       url: "https://www.zhihu.com/search?q=%E6%97%A5%E6%9C%AC%E8%8D%AF%E6%9C%BA%E6%B3%95%20%E5%B9%BF%E5%91%8A",
       via: "zhihu",
       author: "知乎搜索 · 跨境合规",
     },
     {
+      id: "ev-builtin-jp-stealth",
       title: "日本暗广告规制（ステマ規制）实施后的标注要求",
       url: "https://www.zhihu.com/search?q=%E6%97%A5%E6%9C%AC%20%E6%9A%97%E5%B9%BF%E5%91%8A%20%E8%A7%84%E5%88%B6",
       via: "web",
     },
     {
+      id: "ev-builtin-jp-ranking",
       title: "景品表示法对「第一」「最强」类表述的举证要求",
       url: "https://www.zhihu.com/search?q=%E6%99%AF%E5%93%81%E8%A1%A8%E7%A4%BA%E6%B3%95%20%E6%9C%80%E4%B8%8A%E7%BA%A7%E8%A1%A8%E7%8E%B0",
       via: "web",
@@ -35,17 +38,20 @@ const MOCK_EVIDENCE: Record<Market, Evidence[]> = {
   ],
   kr: [
     {
+      id: "ev-builtin-kr-ad",
       title: "韩国表示广告法：医疗类比与保证性效果的红线",
       url: "https://www.zhihu.com/search?q=%E9%9F%A9%E5%9B%BD%20%E8%A1%A8%E7%A4%BA%E5%B9%BF%E5%91%8A%E6%B3%95",
       via: "zhihu",
       author: "知乎搜索 · 韩国电商",
     },
     {
+      id: "ev-builtin-kr-organic",
       title: "「내돈내산」虚假标注被处罚的案例梳理",
       url: "https://www.zhihu.com/search?q=%E9%9F%A9%E5%9B%BD%20%E5%B9%BF%E5%91%8A%20%E6%A0%87%E6%B3%A8%20%E5%A4%84%E7%BD%9A",
       via: "web",
     },
     {
+      id: "ev-builtin-kr-body",
       title: "外貌焦虑营销在韩国的舆论反弹",
       url: "https://www.zhihu.com/search?q=%E9%9F%A9%E5%9B%BD%20%E5%A4%96%E8%B2%8C%E7%84%A6%E8%99%91%20%E8%90%A5%E9%94%80",
       via: "zhihu",
@@ -54,17 +60,20 @@ const MOCK_EVIDENCE: Record<Market, Evidence[]> = {
   ],
   sea: [
     {
+      id: "ev-builtin-sea-halal",
       title: "东南亚 halal 认证与宗教禁忌营销清单",
       url: "https://www.zhihu.com/search?q=%E4%B8%9C%E5%8D%97%E4%BA%9A%20halal%20%E8%90%A5%E9%94%80",
       via: "zhihu",
       author: "知乎搜索 · 东南亚电商",
     },
     {
+      id: "ev-builtin-sea-skin",
       title: "美白叙事在东南亚的争议与品牌改名案例",
       url: "https://www.zhihu.com/search?q=%E4%B8%9C%E5%8D%97%E4%BA%9A%20%E7%BE%8E%E7%99%BD%20%E4%BA%89%E8%AE%AE",
       via: "web",
     },
     {
+      id: "ev-builtin-sea-politics",
       title: "泰国 / 印尼广告审核中的博彩与王室敏感点",
       url: "https://www.zhihu.com/search?q=%E6%B3%B0%E5%9B%BD%20%E5%B9%BF%E5%91%8A%20%E5%AE%A1%E6%A0%B8",
       via: "zhihu",
@@ -176,13 +185,15 @@ async function fetchZhihuSearch(
       return { items: [], status: "error", detail: "invalid_payload" };
     }
 
-    const items = payload.Data.Items.flatMap((item) => {
+    const rawItems = payload.Data.Items;
+    const items = rawItems.flatMap((item) => {
       if (!item || typeof item !== "object") return [];
       const row = item as Record<string, unknown>;
       const title = asString(row.Title);
       const itemUrl = asString(row.Url);
       if (!title || !itemUrl) return [];
       return [{
+        id: `ev-live-${via}-${rawItems.indexOf(item) + 1}`,
         title,
         url: itemUrl,
         via,
@@ -217,13 +228,19 @@ export async function searchEvidenceDetailed(
     return { items: base, source: "mock" };
   }
 
-  const hints = keywords
-    .map((keyword) => keyword.replace(/^\[[^\]]+\]\s*/, "").trim())
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((keyword) => keyword.slice(0, 48))
-    .join(" ");
-  const query = `${MARKET_LABEL[market]} 跨境 广告 合规 ${hints}`.trim();
+  const hints = [...new Set(
+    keywords
+      .map((keyword) => keyword.replace(/^\[[^\]]+\]\s*/, "").trim())
+      .filter(Boolean)
+      .map((keyword) => keyword.slice(0, 48)),
+  )].join(" ");
+  if (!hints) {
+    console.info(
+      `[过海关][zhihu] 无精确证据关键词，返回内置依据 market=${market} hits=${base.length}`,
+    );
+    return { items: base, source: "mock" };
+  }
+  const query = `${MARKET_LABEL[market]} ${hints}`.trim();
   const [zhihuResult, globalResult] = await Promise.all([
     fetchZhihuSearch("/api/v1/content/zhihu_search", query, 5, "zhihu"),
     fetchZhihuSearch("/api/v1/content/global_search", query, 5, "web"),

@@ -9,8 +9,6 @@ const SOURCE_NOTE: Record<EvidenceSource, string> = {
 function sourceNote(engine: Engine, source: EvidenceSource | undefined): string {
   const resolved = source ?? "mock";
   if (engine !== "demo") return SOURCE_NOTE[resolved];
-  if (resolved === "live") return "演示报告；依据来自实时搜索，供人工复核。";
-  if (resolved === "partial") return "演示报告；部分依据来自实时搜索，其余为内置示例。";
   return "演示报告的内置示例依据，供人工复核。";
 }
 
@@ -30,16 +28,21 @@ export function EvidenceList({
         <span className="text-xs text-desk-500">{sourceNote(engine, evidenceSource)}</span>
       </div>
       {evidence.length === 0 ? (
-        <p className="mt-4 text-sm text-desk-700">本次未取得依据条目。</p>
+        <p className="mt-4 text-sm text-desk-700">暂无可引用依据；请人工复核后再发布。</p>
       ) : (
         <ul className="mt-2 divide-y divide-desk-300">
           {evidence.map((item, index) => (
-            <li key={`${item.url}-${index}`} className="py-3">
+            <li
+              key={`${item.id}-${index}`}
+              id={`evidence-${item.id}`}
+              className="scroll-mt-24 py-3"
+            >
+              <p className="font-mono text-[11px] tracking-wide text-desk-500">{item.id}</p>
               <a
                 href={item.url}
                 target="_blank"
                 rel="noreferrer"
-                className="break-words text-sm text-desk-900 underline decoration-desk-300 underline-offset-4 hover:decoration-redline"
+                className="mt-1 block break-words text-sm text-desk-900 underline decoration-desk-300 underline-offset-4 hover:decoration-redline"
               >
                 {item.title}
               </a>

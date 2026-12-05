@@ -1,6 +1,7 @@
 /** 规则层：按市场加载可解释信号，命中必须带回原文切片（Task 3） */
 
 import type { Market, Risk, Severity } from "./types";
+import { confidenceForRuleRisk } from "./report";
 
 interface RuleDef {
   id: string;
@@ -11,6 +12,22 @@ interface RuleDef {
   reason: string;
   fix: string;
 }
+
+/** 规则层高风险词表的单一真源，供事实校验复用，避免两处词表漂移。 */
+export const HIGH_RISK_CLAIM_TERMS = [
+  "100%", "百分之百", "绝对不会", "绝对安全", "绝对有效", "永不", "零副作用", "无任何副作用",
+  "治愈", "根治", "消炎", "抗癌", "降血糖", "降血压", "药效", "药用级", "医疗级", "治疗",
+  "立竿见影", "七天见效", "三天见效", "一周瘦", "包瘦", "保证有效", "保证成功", "无效退全款",
+  "稳赚", "躺赚", "暴富", "日入过万", "一本万利", "零风险", "包赚",
+  "祛斑", "生发", "丰胸", "瘦脸", "逆龄", "抗衰老", "去皱", "美白到发光",
+  "医美级", "注射级", "干细胞", "玻尿酸效果", "媲美医美", "院线级",
+  "棒子", "韩国人都", "日韩通吃", "碾压韩国货", "比韩国人更懂",
+  "礼拜", "朝拜", "膜拜", "真主", "安拉", "佛祖", "上帝", "神明", "斋月", "圣物",
+  "猪油", "猪肉", "培根", "啤酒", "烈酒", "清酒", "威士忌",
+  "土著", "当地人很懒", "落后国家", "第三世界", "不开化", "穷国",
+  "博一把", "赌一把", "下注", "开盲盒暴富", "搏一搏单车变摩托",
+  "国王", "王室", "皇室", "总统像", "政府都在用", "官方指定唯一",
+] as const;
 
 const MAX_QUOTE_LENGTH = 48;
 const SENTENCE_BOUNDARY = /[。；！？!?；;，、,\n\r]/;
@@ -371,10 +388,12 @@ export function runSignals(text: string, market: Market): Risk[] {
     risks.push({
       id: rule.id,
       severity: rule.severity,
+      confidence: confidenceForRuleRisk(rule.severity),
       quote,
       reason: `[${rule.category}] ${rule.reason}`,
       fix: rule.fix,
       marketTag: market,
+      evidenceIds: [],
     });
   }
 

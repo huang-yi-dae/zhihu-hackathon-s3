@@ -54,8 +54,12 @@ export function ReportView({
         platform={platform}
         engineBadge={<EngineBadge engine={report.engine} />}
       />
-      <div className="px-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-desk-500">
         <EngineNote engine={report.engine} />
+        <span className="mono-num">
+          整体置信度 <strong className="text-sm text-desk-900">{Math.round(report.confidence * 100)}%</strong>
+          <span className="ml-2 font-sans">按雷点严重度加权，供人工复核</span>
+        </span>
       </div>
       <SignalScale risks={report.risks} />
       <RiskList risks={report.risks} />
@@ -63,6 +67,7 @@ export function ReportView({
         key={report.rewrite}
         original={original}
         rewrite={report.rewrite}
+        translation={report.translation}
         toneTips={report.toneTips}
         engine={report.engine}
         stale={stale}

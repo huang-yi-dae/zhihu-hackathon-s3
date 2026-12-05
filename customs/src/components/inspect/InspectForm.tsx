@@ -13,6 +13,7 @@ import { samples } from "@/lib/data/samples";
 import {
   isMarket,
   isPlatform,
+  JAPAN_FIRST_NOTICE,
   MARKETS,
   MARKET_LABEL,
   MAX_INSPECT_TEXT_LENGTH,
@@ -395,6 +396,9 @@ export function InspectForm({
         <div className="border-b border-desk-900 pb-4">
           <p className="font-mono text-xs tracking-[0.1em] text-redline">INPUT / 送检文案</p>
           <h1 className="mt-1 text-2xl font-bold text-desk-900">过关台</h1>
+          <p className="mt-3 border-l-2 border-redline pl-3 text-xs leading-5 text-desk-500">
+            {JAPAN_FIRST_NOTICE}
+          </p>
         </div>
 
         <label htmlFor="copy-text" className="mt-5 block text-sm text-desk-700">

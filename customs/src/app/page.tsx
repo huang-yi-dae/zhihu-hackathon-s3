@@ -4,7 +4,7 @@ import { ReviewDesk } from "@/components/home/ReviewDesk";
 import { DEFAULT_SAMPLE_ID, sampleSummaries } from "@/lib/data/samples";
 import { fetchHotRisks } from "@/lib/zhihu/client";
 import { isLlmConfigured } from "@/lib/llm/client";
-import { MARKET_LABEL, VERDICT_LABEL, type Verdict } from "@/lib/analysis/types";
+import { JAPAN_FIRST_NOTICE, MARKET_LABEL, VERDICT_LABEL, type Verdict } from "@/lib/analysis/types";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +30,9 @@ export default async function HomePage() {
           <p className="mt-5 max-w-2xl text-base leading-8 text-desk-700">
             把推广文案送进日、韩、东南亚文化关口。先标雷区，再给可发布的本地化定稿，
             并把每一条判断留在原文与依据上。无需登录、无需配置，打开就能完整跑完。
+          </p>
+          <p className="mt-4 border-l-2 border-redline pl-3 text-xs leading-5 text-desk-500">
+            {JAPAN_FIRST_NOTICE}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link

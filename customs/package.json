@@ -1,6 +1,6 @@
 {
   "name": "customs",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "过海关 Copy Customs · 推广文案的日/韩/东南亚文化海关",
   "scripts": {
@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "prepare:cloudrun": "node scripts/prepare-cloudrun-staging.mjs",
     "deploy:cloudrun": "npm run prepare:cloudrun && tcb cloudrun deploy -e dae-d3g1pq9igc83322ae -s copy-customs --source .cloudrun-staging --port 3000 --force",
-    "test": "tsx --test src/lib/version.test.ts src/lib/analysis/signals.test.ts src/lib/data/samples.test.ts src/lib/analysis/inspect.test.ts src/lib/zhihu/client.test.ts src/lib/auth/anonymous.test.ts src/lib/auth/config.test.ts src/lib/auth/session.test.ts src/lib/auth/zhihu-oauth.test.ts src/lib/auth/auth-feedback.test.ts src/lib/auth/rate-limit.test.ts src/app/api/auth/routes.test.ts src/components/inspect/EvidenceList.test.tsx src/app/api/inspect/route.test.ts"
+    "test": "tsx --test src/lib/version.test.ts src/lib/analysis/signals.test.ts src/lib/analysis/report.test.ts src/lib/analysis/facts.test.ts src/lib/data/samples.test.ts src/lib/analysis/inspect.test.ts src/lib/framework/customs.test.ts src/lib/zhihu/client.test.ts src/lib/auth/anonymous.test.ts src/lib/auth/config.test.ts src/lib/auth/session.test.ts src/lib/auth/zhihu-oauth.test.ts src/lib/auth/auth-feedback.test.ts src/lib/auth/rate-limit.test.ts src/app/api/auth/routes.test.ts src/components/inspect/EvidenceList.test.tsx src/components/inspect/RiskList.test.tsx src/components/inspect/RewriteCompare.test.tsx src/components/inspect/ReportView.test.tsx src/app/api/inspect/route.test.ts"
   },
   "dependencies": {
     "next": "16.4.6",

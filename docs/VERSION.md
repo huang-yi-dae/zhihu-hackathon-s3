@@ -10,7 +10,7 @@
 
 实现前（尚无 `customs/` 可运行包）：只维护本账本与 PRD；实现后同步 `customs/package.json` + `PRODUCT_VERSION`。
 
-**当前产品版本：`0.2.0`**（真源：`customs/package.json` 与 `customs/src/lib/version.ts`，由 `customs/src/lib/version.test.ts` 守卫一致性）。
+**当前产品版本：`0.3.0`**（真源：`customs/package.json` 与 `customs/src/lib/version.ts`，由 `customs/src/lib/version.test.ts` 守卫一致性）。
 
 ---
 
@@ -35,3 +35,6 @@
 | 2026-12-04 | `0.1.9` | `0.1.3` | 全量 UX 收口：样本 / 关册入口自动送检、失效链接回落、上次口径恢复、报告固定标注本次口径、输入变化过期提示与一键重查、清空撤销 / 关册二次确认、等待期不抢视口、在飞请求作废、复制三态、中文三态与证据来源标注、首页示例与样本真源统一；`npm test` 49/49、`lint` / `build` 通过，Playwright 58/58 主路径与 375/1440 检查通过（限流压测 429 为预期）；复审修复响应体竞态、demo 实时依据标注、规则修改清单、复制竞态、撤销恢复、跨标签页偏好、损坏记录与存储失败提示；PRD 升 `0.1.3` 并补 `v0.1.2` 快照；**无需迁移** | [PRD](./PRD.md) · [快照](./prd/v0.1.2.md) · [流水线](./knowledge/inspect-pipeline.md) · [身份](./knowledge/identity-and-auth.md) · [知乎与大模型](./knowledge/zhihu-and-llm.md) · [PROGRESS](../PROGRESS.md) |
 | 2026-12-05 | `0.2.0` | `0.1.4` | 知乎 OAuth 完整能力模块：授权 URL / state 签名 Cookie / 服务端换 Token 与用户拉取 / `hash_id` 稳定 sub / 7 天 HMAC-SHA256 HttpOnly 会话 / `me` 与 `logout` / Navbar 与关册身份卡；保留 L0 免登录、localStorage 三键、旧关册兼容、无 key demo/rules 与知乎搜索降级；新增 38 项 OAuth / 会话 / 安全回归测试，`npm test` 87/87、`lint` / `build` 通过；真实知乎授权联调与部署仍待人工验证；PRD 升 `0.1.4` 并补 `v0.1.3` 快照；**无需迁移** | [PRD](./PRD.md) · [快照](./prd/v0.1.3.md) · [auth](./auth/README.md) · [身份](./knowledge/identity-and-auth.md) · `customs/src/lib/auth/*` · `customs/src/app/api/auth/*` |
 | 2026-12-05 | `0.2.0` | `0.1.4` | 部署与真实联调：CloudRun 全量发布 `copy-customs-013`，公网首页 / me / login / callback 复验通过；知乎真实授权、刷新保持、关册身份卡、退出清除与重新登录均通过；产品版本不变；**无需迁移** | [部署与发布](./knowledge/development-and-release.md) · [身份](./knowledge/identity-and-auth.md) · [PROGRESS](../PROGRESS.md) |
+| 2026-12-05 | `0.3.0` | `0.1.5` | 日本优先完整体验：新增报告归一化 / 置信度 / 稳定证据 id 与锚点、prompt 证据注入、LLM 证据 id 过滤、按 quote 保守合并与 verdict 下限、改写事实校验、日本语定稿与独立复制、首页 / 过关台日本 × TikTok 提示；10 条预烘焙报告去除无依据事实；`npm test` 116/116、`lint` / `build` 通过；PRD 升 `0.1.5` 并补 `v0.1.4` 快照；未修改知乎 OAuth 代码；**无需迁移** | [PRD](./PRD.md) · [快照](./prd/v0.1.4.md) · [流水线](./knowledge/inspect-pipeline.md) · [知乎与大模型](./knowledge/zhihu-and-llm.md) · `customs/src/lib/analysis/{report,facts,inspect}.ts` · `customs/src/components/inspect/*` |
+| 2026-12-05 | `0.3.0` | `0.1.5` | 0.3.0 复审修复 4 个 P1 blocker（版本不变）：demo 仅 `trim` 后逐字匹配并固定预烘焙 mock 证据；事实校验增加中文 / 阿拉伯数字等价、医疗功效与绝对化宣称词、认证 / 成分 / 库存 / PR 极性校验；日文定稿增加敏感词与数字对照，无依据时只丢弃日文字段；`normalizeReport` 强制日本上下文与 verdict 下限；规则风险改为 `matchEvidenceIds()` 主题关联并过滤悬空锚点；新增回归测试后 `npm test` 136/136、`lint` / `build` 通过；**无需迁移** | [流水线](./knowledge/inspect-pipeline.md) · [知乎与大模型](./knowledge/zhihu-and-llm.md) · `customs/src/lib/analysis/{facts,report,inspect}.ts` · `customs/src/lib/data/samples.ts` · `customs/src/components/inspect/EvidenceList.tsx` |
+| 2026-12-05 | `0.3.0` | `0.1.5` | 0.3.0 最终安全收敛与部署：事实校验改为“概念 + 极性”并覆盖正常语序、反向认证 / 成分 / 零库存、医疗新增与日文否定；证据窄映射消除误关联；`npm test` 160/160、`lint` / `build` 通过；CloudRun 全量部署后公网实时样本返回中文审校稿、日文定稿、可信度与证据 ID，改动样本文本不再返回预烘焙报告；**无需迁移** | [流水线](./knowledge/inspect-pipeline.md) · [部署与发布](./knowledge/development-and-release.md) · [PROGRESS](../PROGRESS.md) |

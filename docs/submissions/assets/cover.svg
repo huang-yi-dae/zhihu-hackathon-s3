@@ -19,17 +19,17 @@
 
     <text x="76" y="230" font-size="18" font-weight="700" letter-spacing="4" fill="#b3342a">CULTURE CUSTOMS FOR GLOBAL COPY</text>
     <text x="72" y="346" font-size="92" font-weight="800" letter-spacing="-4" fill="#171717">好文案，</text>
-    <text x="72" y="454" font-size="92" font-weight="800" letter-spacing="-4" fill="#171717">先过文化海关。</text>
-    <text x="78" y="526" font-size="25" fill="#57524a">日 · 韩 · 东南亚推广文案审校台</text>
-    <text x="78" y="568" font-size="25" fill="#57524a">标雷区，给依据，留下可发布的本地化定稿。</text>
+    <text x="72" y="454" font-size="92" font-weight="800" letter-spacing="-4" fill="#171717">先过审校这一关。</text>
+    <text x="78" y="526" font-size="25" fill="#57524a">日本市场完整演示 · 中文审校稿 + 日文定稿</text>
+    <text x="78" y="568" font-size="25" fill="#57524a">风险带可信度与证据 ID，改写不编造事实。</text>
 
     <g transform="translate(76 628)">
       <rect width="164" height="48" rx="24" fill="#171717"/>
-      <text x="82" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#f4f0e6">03 目标市场</text>
+      <text x="82" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#f4f0e6">日本优先</text>
       <rect x="180" width="164" height="48" rx="24" fill="#e6dfd1"/>
-      <text x="262" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#171717">04 平台调性</text>
+      <text x="262" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#171717">中文 + 日文</text>
       <rect x="360" width="188" height="48" rx="24" fill="#e6dfd1"/>
-      <text x="454" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#171717">L0 免登录可用</text>
+      <text x="454" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#171717">可信度可核对</text>
     </g>
 
     <g transform="translate(76 746)">
@@ -48,8 +48,8 @@
       <circle cx="800" cy="167" r="5" fill="#b3342a"/>
       <circle cx="820" cy="167" r="5" fill="#d5b46f"/>
       <circle cx="840" cy="167" r="5" fill="#1f6b4f"/>
-      <text x="866" y="173" font-size="14" letter-spacing="2" fill="#6b665e">EDITORIAL DESK / LIVE REVIEW</text>
-      <text x="1502" y="173" text-anchor="end" font-size="14" font-weight="700" fill="#b3342a">v0.1.9</text>
+      <text x="866" y="173" font-size="14" letter-spacing="2" fill="#6b665e">EDITORIAL DESK / JAPAN FIRST</text>
+      <text x="1502" y="173" text-anchor="end" font-size="14" font-weight="700" fill="#b3342a">v0.3.0</text>
     </g>
 
     <g transform="translate(1462 642) rotate(-9)" filter="url(#shadow)">

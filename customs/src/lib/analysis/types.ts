@@ -10,13 +10,19 @@ export type Severity = "high" | "medium" | "low";
 export interface Risk {
   id: string;
   severity: Severity;
+  /** 0–1 的规则/模型置信度，用于人工复核而非替代判断。 */
+  confidence: number;
   quote: string;
   reason: string;
   fix: string;
   marketTag: Market;
+  /** 关联依据 id；界面据此跳转到报告内的证据锚点。 */
+  evidenceIds: string[];
 }
 
 export interface Evidence {
+  /** 稳定锚点 id：内置为 ev-builtin-*，实时为 ev-live-zhihu-N / ev-live-web-N。 */
+  id: string;
   title: string;
   url: string;
   via: "zhihu" | "web";
@@ -31,6 +37,11 @@ export interface InspectReport {
   toneTips: string[];
   evidence: Evidence[];
   engine: Engine;
+  /** 0–1 的整体置信度，按雷点严重度加权平均。 */
+  confidence: number;
+  /** 日本市场可选日文定稿；仅在成功生成并校验后出现。 */
+  translation?: string;
+  translationLanguage?: "ja";
   /** 依据来源：live=知乎/全网搜索真实返回；partial=部分来源回落到内置示例；mock=全部内置示例。缺省视为演示依据（预烘焙报告）。 */
   evidenceSource?: EvidenceSource;
 }
@@ -99,6 +110,8 @@ export const ENGINE_LABEL: Record<Engine, string> = {
   demo: "演示报告",
   rules: "规则判定",
 };
+
+export const JAPAN_FIRST_NOTICE = "本版优先打磨日本 × TikTok；韩国 / 东南亚仍可完整体验。";
 
 /** 面向用户的解释；不暴露 key / 模型等实现细节。 */
 export const ENGINE_NOTE: Record<Engine, string> = {

@@ -9,6 +9,18 @@ import {
 import { llmChat } from "../llm/client";
 import { searchEvidenceDetailed } from "../zhihu/client";
 import { ruleHintLines, runSignals } from "./signals";
+import {
+  findUnsupportedFacts,
+  findUnsupportedTranslationFacts,
+  normalizeCompareText,
+} from "./facts";
+import {
+  confidenceForLlmRisk,
+  evidenceSearchKeywords,
+  matchEvidenceIds,
+  normalizeRisk,
+  reportConfidence,
+} from "./report";
 import type {
   Evidence,
   EvidenceSource,
@@ -19,7 +31,10 @@ import type {
   Verdict,
 } from "./types";
 
+export { matchEvidenceIds };
+
 const SEVERITIES: Severity[] = ["high", "medium", "low"];
+const VERDICT_RANK: Record<Verdict, number> = { clear: 0, recheck: 1, hold: 2 };
 
 function verdictFromRisks(risks: Risk[]): Verdict {
   if (risks.some((risk) => risk.severity === "high")) return "hold";
@@ -58,16 +73,23 @@ export function rulesFallback(
   evidence: Evidence[],
   evidenceSource: EvidenceSource = "mock",
 ): InspectReport {
-  const verdict = verdictFromRisks(risks);
+  const normalizedRisks = risks
+    .map((risk, index) => normalizeRisk(risk, { marketTag: req.market }, index))
+    .map((risk) => ({
+      ...risk,
+      evidenceIds: matchEvidenceIds(risk, evidence),
+    }));
+  const verdict = verdictFromRisks(normalizedRisks);
   return {
     verdict,
-    summary: summaryFromRisks(risks, verdict),
-    risks,
-    rewrite: rulesRewrite(text, risks),
+    summary: summaryFromRisks(normalizedRisks, verdict),
+    risks: normalizedRisks,
+    rewrite: rulesRewrite(text, normalizedRisks),
     toneTips: platformToneTips(req.platform, req.market),
     evidence,
     evidenceSource,
     engine: "rules",
+    confidence: reportConfidence(normalizedRisks),
   };
 }
 
@@ -76,11 +98,14 @@ interface LlmShape {
   summary?: string;
   risks?: Array<{
     severity?: string;
+    confidence?: unknown;
     quote?: string;
     reason?: string;
     fix?: string;
+    evidenceIds?: unknown;
   }>;
   rewrite?: string;
+  translation?: unknown;
   toneTips?: unknown;
 }
 
@@ -106,7 +131,7 @@ export function parseLlmReport(
   }
 
   const rewrite = typeof parsed.rewrite === "string" ? parsed.rewrite.trim() : "";
-  if (!rewrite) return null;
+  if (!rewrite || findUnsupportedFacts(text, rewrite).length) return null;
 
   const llmRisks: Risk[] = [];
   if (Array.isArray(parsed.risks)) {
@@ -116,23 +141,47 @@ export function parseLlmReport(
       const severity = SEVERITIES.includes(item?.severity as Severity)
         ? (item!.severity as Severity)
         : "medium";
-      llmRisks.push({
+      const normalized: Risk = {
         id: `llm-${index + 1}`,
         severity,
+        confidence: confidenceForLlmRisk(item?.confidence, severity),
         quote,
-        reason: (item?.reason ?? "LLM 标注的风险点").trim(),
-        fix: (item?.fix ?? "按目标市场习惯改写该表述").trim(),
+        reason: typeof item?.reason === "string" && item.reason.trim()
+          ? item.reason.trim()
+          : "LLM 标注的风险点",
+        fix: typeof item?.fix === "string" && item.fix.trim()
+          ? item.fix.trim()
+          : "按目标市场习惯改写该表述",
         marketTag: req.market,
+        evidenceIds: [],
+      };
+      llmRisks.push({
+        ...normalized,
+        evidenceIds: matchEvidenceIds(normalized, evidence),
       });
     }
   }
 
-  // 规则命中的高危雷点必须保留，避免 LLM 漏判放行。
+  // 同一 quote 只保留一条：规则字段优先，严重度取规则与模型的更高值。
   const merged = [...llmRisks];
-  for (const ruleRisk of ruleRisks) {
-    if (!merged.some((risk) => risk.quote === ruleRisk.quote)) {
-      merged.push(ruleRisk);
+  for (const [index, rawRuleRisk] of ruleRisks.entries()) {
+    const ruleRisk = normalizeRisk(rawRuleRisk, { marketTag: req.market }, index);
+    const existingIndex = merged.findIndex((risk) => risk.quote === ruleRisk.quote);
+    if (existingIndex === -1) {
+      merged.push({
+        ...ruleRisk,
+        evidenceIds: matchEvidenceIds(ruleRisk, evidence),
+      });
+      continue;
     }
+    const existing = merged[existingIndex];
+    merged[existingIndex] = {
+      ...ruleRisk,
+      severity: SEVERITIES.indexOf(ruleRisk.severity) <= SEVERITIES.indexOf(existing.severity)
+        ? ruleRisk.severity
+        : existing.severity,
+      evidenceIds: matchEvidenceIds(ruleRisk, evidence),
+    };
   }
   merged.sort(
     (a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity),
@@ -142,10 +191,9 @@ export function parseLlmReport(
   const computed = verdictFromRisks(merged);
   const verdict: Verdict =
     declared === "hold" || declared === "recheck" || declared === "clear"
-      ? // 规则层发现高危时不允许被降级为放行
-        computed === "hold"
-        ? "hold"
-        : declared
+      ? VERDICT_RANK[declared] >= VERDICT_RANK[computed]
+        ? declared
+        : computed
       : computed;
 
   const toneTips = Array.isArray(parsed.toneTips)
@@ -154,6 +202,11 @@ export function parseLlmReport(
         .map((tip) => tip.trim())
     : [];
 
+  const candidateTranslation = typeof parsed.translation === "string" ? parsed.translation.trim() : "";
+  const translation = req.market === "jp" && candidateTranslation
+    && !findUnsupportedTranslationFacts(text, rewrite, candidateTranslation).length
+    ? candidateTranslation
+    : "";
   return {
     verdict,
     summary:
@@ -168,6 +221,8 @@ export function parseLlmReport(
     evidence,
     evidenceSource,
     engine: "live",
+    confidence: reportConfidence(merged),
+    ...(req.market === "jp" && translation ? { translation, translationLanguage: "ja" as const } : {}),
   };
 }
 
@@ -181,12 +236,12 @@ export async function inspectCopy(req: InspectRequest): Promise<InspectReport> {
   const ruleRisks = runSignals(text, req.market);
   const { items: evidence, source: evidenceSource } = await searchEvidenceDetailed(
     req.market,
-    ruleRisks.map((risk) => risk.reason),
+    evidenceSearchKeywords(ruleRisks),
   );
 
   const raw = await llmChat([
     { role: "system", content: buildInspectSystemPrompt(req.market, req.platform) },
-    { role: "user", content: buildInspectUserPrompt(text, ruleHintLines(ruleRisks)) },
+    { role: "user", content: buildInspectUserPrompt(text, ruleHintLines(ruleRisks), evidence) },
   ]);
 
   if (raw) {
@@ -198,12 +253,12 @@ export async function inspectCopy(req: InspectRequest): Promise<InspectReport> {
   if (
     sample &&
     req.market === sample.defaultMarket &&
-    req.platform === sample.defaultPlatform
+    req.platform === sample.defaultPlatform &&
+    normalizeCompareText(text) === normalizeCompareText(sample.text)
   ) {
     return {
       ...sample.bakedReport,
-      evidence: evidence.length ? evidence : sample.bakedReport.evidence,
-      evidenceSource: evidence.length ? evidenceSource : "mock",
+      evidenceSource: "mock",
       engine: "demo",
     };
   }

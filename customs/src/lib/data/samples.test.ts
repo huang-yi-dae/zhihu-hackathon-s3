@@ -9,6 +9,7 @@ import {
 } from "./samples";
 import { runSignals } from "../analysis/signals";
 import { MARKETS, type Platform } from "../analysis/types";
+import { findUnsupportedFacts, findUnsupportedTranslationFacts } from "../analysis/facts";
 
 test("恰好 10 条样本，每个市场至少 3 条且三市场全覆盖", () => {
   assert.equal(samples.length, 10);
@@ -56,6 +57,13 @@ test("预烘焙报告结构完整，engine 恒为 demo", () => {
     assert.ok(report.summary.length > 0);
     assert.ok(report.toneTips.length >= 2);
     assert.ok(report.evidence.length >= 1);
+    assert.equal(report.evidenceSource, "mock");
+    const evidenceIds = new Set(report.evidence.map((item) => item.id));
+    for (const risk of report.risks) {
+      for (const id of risk.evidenceIds) {
+        assert.ok(evidenceIds.has(id), `${sample.id} 的 ${risk.id} 引用了报告外证据 ${id}`);
+      }
+    }
     for (const evidence of report.evidence) {
       assert.match(evidence.url, /^https?:\/\//);
       assert.ok(["zhihu", "web"].includes(evidence.via));
@@ -93,6 +101,43 @@ test("放行样本的原文必须跑不出规则雷点", () => {
       runSignals(sample.text, sample.defaultMarket),
       [],
       `${sample.id} 原文命中了规则，不应标为放行`,
+    );
+  }
+});
+
+test("预烘焙改写不得新增原文没有的事实", () => {
+  for (const sample of samples) {
+    assert.deepEqual(
+      findUnsupportedFacts(sample.text, sample.bakedReport.rewrite),
+      [],
+      `${sample.id} 的预烘焙改写包含无依据事实`,
+    );
+  }
+});
+
+test("日本样本带日文定稿，其他市场不显示日文栏", () => {
+  for (const sample of samples) {
+    if (sample.defaultMarket === "jp") {
+      assert.equal(sample.bakedReport.translationLanguage, "ja");
+      assert.ok(sample.bakedReport.translation);
+    } else {
+      assert.equal(sample.bakedReport.translation, undefined);
+      assert.equal(sample.bakedReport.translationLanguage, undefined);
+    }
+  }
+});
+
+test("预烘焙日文定稿不得新增 original 与中文 rewrite 未支持的事实", () => {
+  for (const sample of samples) {
+    if (!sample.bakedReport.translation) continue;
+    assert.deepEqual(
+      findUnsupportedTranslationFacts(
+        sample.text,
+        sample.bakedReport.rewrite,
+        sample.bakedReport.translation,
+      ),
+      [],
+      `${sample.id} 的日文定稿包含无依据事实`,
     );
   }
 });

@@ -5,7 +5,7 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| [PRD.md](./PRD.md) | 当前产品需求真源（现 `0.1.3`） |
+| [PRD.md](./PRD.md) | 当前产品需求真源（现 `0.1.5`） |
 | [prd/](./prd/) | 历史 PRD 版本快照（从 `v0.0.0` 起） |
 | [specs/](./specs/) | 设计 / 技术 spec |
 | [auth/](./auth/README.md) | 登录分层索引（对照 Hackathon auth 任务书） |
