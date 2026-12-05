@@ -1,7 +1,7 @@
 # 过海关 Copy Customs · 实现进度
 
 > 对照 [docs/plans/2026-12-02-copy-customs-implementation.md](./docs/plans/2026-12-02-copy-customs-implementation.md) 的 Task 1→9，以及后续两次视觉升级。
-> **状态：代码、本地验证、CloudRun 部署与公网复验完成，产品版本 `0.1.9`；演示视频待补。**
+> **状态：产品 `0.2.0` 已新增知乎 OAuth 代码模块并通过 87 项测试 / lint / build；0.2.0 尚未部署，真实授权联调待配置赛事 App ID / App Key 后完成。演示视频待补。**
 
 ## 与计划的偏离（已记录）
 
@@ -31,6 +31,7 @@
 | 16 | StepFun 实时分析超时调整 | ✅ 完整 Prompt 实测超过 20 秒，超时调整为 60 秒；版本 0.1.7 |
 | 17 | StepFun 模型名修复 | ✅ CloudRun 模型名修正为 `step-5`，公网 `engine=live`；版本 0.1.8 |
 | 18 | 全量 UX 收口 | ✅ 自动送检 / 口径恢复 / 过期重查 / 清空撤销 / 关册确认 / 中文三态与证据来源；版本 0.1.9 |
+| 19 | 知乎 OAuth + 本站会话 | ✅ 代码完成：授权跳转 / 签名 state / 换 Token / 用户拉取 / HttpOnly 会话 / me / logout / 前端身份态；87 项测试通过；⏳ 待赛事凭证配置、部署与真实联调 |
 
 ## 验收结果（2026-12-02—2026-12-03 实测）
 

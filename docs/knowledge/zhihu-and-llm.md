@@ -2,8 +2,8 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** 已实现（产品 `0.1.9`）
-**源码：** `customs/src/lib/zhihu/client.ts` · `customs/src/lib/llm/client.ts`
+**状态：** 已实现（产品 `0.2.0`）
+**源码：** `customs/src/lib/zhihu/client.ts` · `customs/src/lib/llm/client.ts` · `customs/src/lib/auth/zhihu-oauth.ts`
 
 ## 知乎能力
 
@@ -13,9 +13,11 @@
 | 知乎搜索 | 跨境文案 / 踩坑经验依据 | `searchEvidenceDetailed()` 调用知乎开放平台 `zhihu_search`，返回真实回答/文章（`via: "zhihu"`） |
 | 全网搜索 | 政策与敏感点补充 | `searchEvidenceDetailed()` 并行调用 `global_search`（`via: "web"`） |
 | 直答 Agent | 实时过关报告 | 未接入；当前实时路径只走直连 LLM |
-| OAuth | 我的关册偏好 | L2 挂钩，`/api/auth/*` 如实返回 501 |
+| OAuth | 知乎身份登录 | 已实现授权 / state / 换 Token / `hash_id` / 本站签名会话；关册仍只存本机；真实联调与部署待人工验证 |
 
-服务端通过 `ZHIHU_ACCESS_SECRET` 调用知乎开放平台 HTTP API，请求头使用 Bearer 鉴权与秒级 `X-Request-Timestamp`。知乎搜索与全网搜索并行执行、按 URL 去重；每个来源在无密钥、超时、鉴权失败、配额耗尽或空结果时独立回落对应 mock。`searchEvidenceDetailed()` 同时返回 `evidenceSource`：全部真实为 `live`、部分真实为 `partial`、全部回落为 `mock`。日志只输出来源状态、错误类别和命中数量，不输出 Secret、查询词或完整响应。首页「今日雷区」仍为人工策划 mock 卡片，接口如实返回 `source: "mock"`。知乎搜索只更新依据来源，不单独把报告 `engine` 标为 `live`。
+服务端通过 `ZHIHU_ACCESS_SECRET` 调用知乎开放平台搜索 HTTP API，请求头使用 Bearer 鉴权与秒级 `X-Request-Timestamp`。知乎搜索与全网搜索并行执行、按 URL 去重；每个来源在无密钥、超时、鉴权失败、配额耗尽或空结果时独立回落对应 mock。`searchEvidenceDetailed()` 同时返回 `evidenceSource`：全部真实为 `live`、部分真实为 `partial`、全部回落为 `mock`。日志只输出来源状态、错误类别和命中数量，不输出 Secret、查询词或完整响应。首页「今日雷区」仍为人工策划 mock 卡片，接口如实返回 `source: "mock"`。知乎搜索只更新依据来源，不单独把报告 `engine` 标为 `live`。
+
+知乎 OAuth 使用独立变量 `ZHIHU_OAUTH_APP_ID` / `ZHIHU_OAUTH_APP_SECRET` / `ZHIHU_OAUTH_REDIRECT_URI`，可选 `AUTH_SESSION_SECRET`。`ZHIHU_ACCESS_SECRET` 与 OAuth 无关，禁止复用于登录或会话签名。OAuth 回调失败只写稳定短码，不记录 token / code / app_key / 知乎原始错误。
 
 ## 大模型
 

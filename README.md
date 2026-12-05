@@ -11,6 +11,7 @@
 | [docs/PRD.md](./docs/PRD.md) | 当前需求真源（PRD `0.1.3`） |
 | [docs/VERSION.md](./docs/VERSION.md) | 产品版本（`0.1.9`）+ PRD 版本账本 |
 | [docs/submissions/copy-customs-计划书.md](./docs/submissions/copy-customs-计划书.md) | 黑客松产品说明计划书 |
+| [docs/submissions/2026-12-05-初审提交材料.md](./docs/submissions/2026-12-05-初审提交材料.md) | 初审字段、知乎场景价值、封面与 Icon |
 | [docs/specs/](./docs/specs/) | 设计 / 技术 spec |
 | [docs/knowledge/](./docs/knowledge/README.md) | 项目 Wiki |
 | [AGENTS.md](./AGENTS.md) | Agent 规则（含知识库与版本强制约定） |

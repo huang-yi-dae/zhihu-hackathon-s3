@@ -19,6 +19,8 @@ npm run dev                       # http://localhost:3000
 
 **不配置任何 key 也能完整体验**：首页点演示样本 → `/inspect` 出 `engine=demo` 报告；自己粘贴文案 → `engine=rules` 规则报告。
 
+如需知乎登录，在本地环境文件配置 `ZHIHU_OAUTH_APP_ID`、`ZHIHU_OAUTH_APP_SECRET`、`ZHIHU_OAUTH_REDIRECT_URI`；可选 `AUTH_SESSION_SECRET`。未配置时点击「知乎登录」会回到首页并显示 `not_configured`，不影响免登录主路径。
+
 ## 双环境文件约定
 
 | 别名 | 文件 | git |
@@ -39,7 +41,7 @@ npm run dev                       # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run prepare:cloudrun` | 生成不含 `.env*` 的安全 CloudRun staging 目录 |
 | `npm run deploy:cloudrun` | 从安全 staging 目录部署 CloudRun |
-| `npm test` | `node:test` + tsx 跑规则引擎 / 样本 / 编排 / 知乎客户端 / API 路由 / 版本守卫用例 |
+| `npm test` | `node:test` + tsx 跑规则引擎 / 样本 / 编排 / 知乎客户端 / OAuth 配置与会话 / auth 路由 / inspect API / 版本守卫用例 |
 
 ## 目录
 
@@ -53,7 +55,12 @@ src/
     ├── framework/customs.ts # 海关方法论与 prompt
     ├── llm/client.ts        # OpenAI 兼容客户端（无 key 直接降级）
     ├── zhihu/client.ts      # 知乎开放平台搜索 + 热榜 mock，失败降级
-    └── auth/anonymous.ts    # L0 匿名身份（localStorage）
+    └── auth/
+        ├── anonymous.ts     # L0 匿名身份与三键 localStorage
+        ├── AuthProvider.tsx # 客户端登录态 / 退出 /  auth 结果提示
+        ├── config.ts        # 知乎 OAuth 配置与授权 URL
+        ├── session.ts       # state 与本站会话签名 Cookie
+        └── zhihu-oauth.ts   # 服务端换 Token 与拉取知乎用户
 ```
 
 ## 过程产物
@@ -82,7 +89,7 @@ src/
 - 容器端口：`3000`，监听 `0.0.0.0`
 - 资源规格：`0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`
 
-第三方 LLM 密钥只通过 CloudRun 环境变量 `LLM_API_KEY` 注入；知乎开放平台凭证只通过 `ZHIHU_ACCESS_SECRET` 注入，均不进入代码、镜像或 ZIP。未配置 LLM 时自动使用 `demo` / `rules`；知乎/全网搜索按来源独立降级到 mock。本地环境文件 `.env.local.test` 与 `.env.local.production` 均被 gitignore，按需复制为 `.env.local` 后启动。
+第三方 LLM 密钥只通过 CloudRun 环境变量 `LLM_API_KEY` 注入；知乎搜索凭证只通过 `ZHIHU_ACCESS_SECRET` 注入。知乎 OAuth 使用独立的 `ZHIHU_OAUTH_APP_ID` / `ZHIHU_OAUTH_APP_SECRET` / `ZHIHU_OAUTH_REDIRECT_URI`，可选 `AUTH_SESSION_SECRET`；这些值均不进入代码、镜像或 ZIP。未配置 LLM 时自动使用 `demo` / `rules`；知乎/全网搜索按来源独立降级到 mock。本地环境文件 `.env.local.test` 与 `.env.local.production` 均被 gitignore，按需复制为 `.env.local` 后启动。
 
 部署时必须从安全 staging 目录上传，避免 CloudBase CLI 把本地 `.env*` 打进源码 ZIP：
 
@@ -93,4 +100,4 @@ npm run deploy:cloudrun
 
 ## 登录水位
 
-当前停在 **L0 免登录**：匿名 ID 存 `localStorage`，刷新保持，主路径不要求登录。`/api/auth/*` 仅保留挂钩并如实返回未启用（501），不伪造授权成功。L1 / L2 规划见 [../docs/auth/README.md](../docs/auth/README.md)。
+当前为 **L0 免登录主路径 + 知乎 L2 可选登录**（产品 `0.2.0`）：匿名 ID、关册与偏好仍存 `localStorage`，刷新保持，不上传服务端。知乎 OAuth 已实现授权、浏览器绑定且 10 分钟有效的签名 state、换 Token、用户拉取、7 天签名 HttpOnly 会话、`/api/auth/me`、同源校验 `logout`，以及登录 / 回调各 20 次/分钟基础 IP 限流；state 不是服务端原子消费，防重放主要依赖知乎授权码一次性与 state 校验。Navbar 与关册身份卡会显示登录态，但不谎称关册云同步。真实知乎授权联调与部署仍待人工验证；L1 邮箱登录与观猹未实现。详见 [../docs/auth/README.md](../docs/auth/README.md)。

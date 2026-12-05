@@ -53,7 +53,7 @@ npm install
 cp .env.example .env.local.test          # Windows: copy .env.example .env.local.test
 cp .env.local.test .env.local            # Windows: copy .env.local.test .env.local
 npm run dev
-npm test        # node:test + tsx，49 项
+npm test        # node:test + tsx，87 项（含 38 项 OAuth / 会话 / auth 路由）
 npm run lint
 npm run build
 ```
@@ -68,7 +68,8 @@ npm run build
 - 构建：Dockerfile 多阶段构建，Node.js 22，Next.js standalone
 - 运行：`PORT=3000`、`HOSTNAME=0.0.0.0`
 - 规格：`0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`
-- 密钥：仅 CloudRun 环境变量 `LLM_API_KEY` / `ZHIHU_ACCESS_SECRET`；本地 `.env.local.test` / `.env.local.production` 均 gitignore
+- 密钥：仅 CloudRun 环境变量 `LLM_API_KEY` / `ZHIHU_ACCESS_SECRET` / `ZHIHU_OAUTH_APP_ID` / `ZHIHU_OAUTH_APP_SECRET` / `ZHIHU_OAUTH_REDIRECT_URI` / 可选 `AUTH_SESSION_SECRET`；本地 `.env.local.test` / `.env.local.production` 均 gitignore
+- 产品 `0.2.0` 本次未部署；知乎 OAuth 真实授权联调与公网回调复验待人工完成
 
 重新部署（在 `customs/` 目录）：
 
@@ -90,3 +91,4 @@ npm run deploy:cloudrun
 - [x] `VERSION.md`、PRD、知识库与代码一致
 - [x] `.env.example` 齐全；`.env.local*` 已 gitignore，密钥未入库
 - [x] 无持久化 schema，账本已标明「无需迁移」
+- [ ] 知乎 OAuth 真实授权联调与部署（待人工）

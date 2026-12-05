@@ -1,7 +1,7 @@
 # Spec · 登录分层 · 双环境 · 迁移门禁
 
-**状态：** 历史分层与环境 spec；L0 与双环境已实现，L1/L2 未实现（2026-12-02）
-**产品版本：** 原 `0.0.0`；当前产品 `0.1.9`
+**状态：** 分层与环境 spec；L0、双环境与知乎 L2 代码已实现，L1 / 观猹未实现；知乎真实联调与部署待人工验证
+**产品版本：** 原 `0.0.0`；当前产品 `0.2.0`
 **参考：** `D:\Develop\Wiki\03_Output\Hackathon\auth`
 
 ---
@@ -32,7 +32,7 @@ L0 匿名免登录 ──► L1 邮箱密码 + 匿名迁移 ──► L2 观猹/
 
 另提供 `.env.example`（可含分环境注释）。脚本/文档须写明加载哪套文件，避免误连生产。
 
-典型分环境变量（随实现增减）：`LLM_*`、`ZHIHU_*`、OAuth `redirect_uri` / App 凭证、数据库 URL（若有）、`APP_ENV=test|production`。
+典型分环境变量：`LLM_*`、`ZHIHU_ACCESS_SECRET`、`ZHIHU_OAUTH_APP_ID` / `ZHIHU_OAUTH_APP_SECRET` / `ZHIHU_OAUTH_REDIRECT_URI`、可选 `AUTH_SESSION_SECRET`、数据库 URL（若有）、`APP_ENV=test|production`。`ZHIHU_ACCESS_SECRET` 与 OAuth 无关，禁止复用。
 
 ## 3. 推送前迁移检查
 

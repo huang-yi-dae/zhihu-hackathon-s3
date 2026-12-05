@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { clearGateBook, type GateBookEntry } from "@/lib/auth/anonymous";
+import { useAuth } from "@/lib/auth/AuthProvider";
 import { useGateBook } from "@/lib/auth/useGateBook";
 import {
   ENGINE_LABEL,
@@ -66,6 +67,7 @@ function EntryBody({
 
 export function GateBookPanel() {
   const { ready, entries } = useGateBook();
+  const { user, loading: authLoading } = useAuth();
   const [confirming, setConfirming] = useState(false);
   const [clearError, setClearError] = useState("");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -106,16 +108,20 @@ export function GateBookPanel() {
             <p className="font-mono text-xs tracking-[0.1em] text-redline">REVIEWER / 身份卡</p>
             <h1 className="mt-1 text-2xl font-bold text-desk-900">我的关册</h1>
           </div>
-          <span className="border border-desk-900 px-2 py-0.5 text-xs text-desk-700">无需登录</span>
+          <span className="border border-desk-900 px-2 py-0.5 text-xs text-desk-700">
+            {authLoading ? "身份读取…" : user ? "知乎已登录" : "免登录可用"}
+          </span>
         </div>
         <p className="mt-4 text-sm leading-7 text-desk-700">
           送检记录只保存在这台设备的浏览器里：浏览器允许本地存储时刷新不变、换设备看不到、也不上传。
-          清空浏览器数据会一并删除。
+          知乎登录仅用于确认身份，不会上传或同步关册；清空浏览器数据会一并删除本机记录。
         </p>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="border border-desk-300 p-4">
             <dt className="text-xs text-desk-500">审校员</dt>
-            <dd className="mt-1 text-sm text-desk-900">匿名 · 本机</dd>
+            <dd className="mt-1 break-words text-sm text-desk-900">
+              {authLoading ? "读取中…" : user ? `${user.name} · 知乎` : "匿名 · 本机"}
+            </dd>
           </div>
           <div className="border border-desk-300 p-4">
             <dt className="text-xs text-desk-500">最近一次口径</dt>

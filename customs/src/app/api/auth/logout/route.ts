@@ -1,10 +1,23 @@
-/** L0 登出：无服务端会话可清理，匿名身份由浏览器本地管理。 */
+import { isSameOriginRequest } from "@/lib/auth/http";
+import { SESSION_COOKIE_NAME, clearCookieHeader } from "@/lib/auth/session";
+
 export const dynamic = "force-dynamic";
 
-export async function POST() {
-  return Response.json({
-    ok: true,
-    level: "L0",
-    message: "当前无服务端会话；清除匿名身份请在「我的关册」中清空本机记录。",
-  });
+export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return Response.json(
+      { error: "invalid_origin" },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  return Response.json(
+    { ok: true },
+    {
+      headers: {
+        "Cache-Control": "no-store",
+        "Set-Cookie": clearCookieHeader(SESSION_COOKIE_NAME, request),
+      },
+    },
+  );
 }

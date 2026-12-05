@@ -1,4 +1,4 @@
-/** L0 偏好：演示用，无数据库。真实持久化留到 L1 登录后实现。 */
+/** 本机偏好：演示用，无数据库；知乎登录不会把偏好或关册上传到服务端。 */
 
 import type { Market, Platform } from "@/lib/analysis/types";
 
@@ -15,5 +15,5 @@ export const DEMO_PREFERENCES: DemoPreferences = {
   anonymous: true,
   defaultMarket: "jp",
   defaultPlatform: "tiktok",
-  note: "当前为 L0 免登录演示偏好，保存在浏览器本地；登录能力（L1 邮箱 / L2 观猹·知乎 OAuth）按文档规划后续开放。",
+  note: "当前偏好保存在浏览器本地；知乎登录已可选，但不会上传或同步偏好与关册。",
 };

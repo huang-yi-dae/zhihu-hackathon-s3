@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** 已实现（产品 `0.1.9`）
+**状态：** 已实现（产品 `0.2.0`）
 **spec：** [2026-12-02-copy-customs-design.md](../specs/2026-12-02-copy-customs-design.md)
 **源码：** `customs/src/lib/analysis/inspect.ts` · `signals.ts` · `types.ts`
 
@@ -72,7 +72,7 @@ inspectCopy(req)
 ## 测试
 
 ```bash
-cd customs && npm test   # node:test + tsx，49 项
+cd customs && npm test   # node:test + tsx，87 项
 ```
 
-覆盖：版本一致性守卫、规则引擎（命中 / 不命中 / quote 真实性 / 市场隔离 / 严重度排序）、样本数据完整性、编排四条分支（demo / 换市场回落 rules / 自粘 rules / 空文本）与 demo + 实时依据、规则修改清单文案、LLM 解析防编造与防降级、知乎客户端无密钥/双来源/单边失败降级及 live / partial / mock 来源、关册损坏记录过滤与存储失败、依据来源组件文案、API 2000 字上限与 20 次/分钟基础限流。
+覆盖：版本一致性守卫、规则引擎（命中 / 不命中 / quote 真实性 / 市场隔离 / 严重度排序）、样本数据完整性、编排四条分支（demo / 换市场回落 rules / 自粘 rules / 空文本）与 demo + 实时依据、规则修改清单文案、LLM 解析防编造与防降级、知乎客户端无密钥/双来源/单边失败降级及 live / partial / mock 来源、关册损坏记录过滤与存储失败、依据来源组件文案、API 2000 字上限与 20 次/分钟基础限流，以及 OAuth 配置 / URL、state 与会话签名、换 Token / 用户拉取、回调参数与错误路径、认证端点限流、同源 logout、前端临时参数清理。

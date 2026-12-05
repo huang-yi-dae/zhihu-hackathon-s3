@@ -1,17 +1,26 @@
-/**
- * L2 挂钩占位：当前交付波次不实现观猹 / 知乎 OAuth 闭环。
- * 这里只如实返回「未启用」，绝不伪造授权成功或本站会话。
- */
+import { buildAuthorizationUrl, getOAuthConfig } from "@/lib/auth/config";
+import { authRedirect } from "@/lib/auth/http";
+import { FixedWindowRateLimiter, getClientIp } from "@/lib/auth/rate-limit";
+import { createOAuthState } from "@/lib/auth/session";
+
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  return Response.json(
-    {
-      enabled: false,
-      level: "L0",
-      message:
-        "当前停在 L0 免登录。L1 邮箱登录与 L2 观猹 / 知乎 OAuth 仅保留接口挂钩，见 docs/auth/README.md。",
-    },
-    { status: 501 },
-  );
+const loginRateLimiter = new FixedWindowRateLimiter(20, 60_000);
+
+export async function GET(request: Request) {
+  if (!loginRateLimiter.consume(getClientIp(request)).ok) {
+    return authRedirect("/?auth=error&reason=rate_limited");
+  }
+
+  const config = getOAuthConfig();
+  if (!config) {
+    return authRedirect("/?auth=error&reason=not_configured");
+  }
+
+  const state = createOAuthState(request);
+  if (!state) {
+    return authRedirect("/?auth=error&reason=session_failed");
+  }
+
+  return authRedirect(buildAuthorizationUrl(config, state.state), [state.cookie]);
 }

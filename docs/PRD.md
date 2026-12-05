@@ -1,12 +1,12 @@
 # 过海关 Copy Customs · 产品需求文档（PRD）
 
-**PRD 版本：** `0.1.3`
+**PRD 版本：** `0.1.4`
 
-**产品版本：** `0.1.9`（`customs/` 已实现并通过 test / lint / build，并已部署 CloudBase CloudRun）
-**日期：** 2026-12-04
+**产品版本：** `0.2.0`（知乎 OAuth 代码模块已完成；真实授权联调与部署仍待人工验证）
+**日期：** 2026-12-05
 
 **赛道：** 知乎黑客松 S3 · AI × 出海  
-**上一版快照：** [prd/v0.1.2.md](./prd/v0.1.2.md)（更早：[v0.1.1](./prd/v0.1.1.md)、[v0.1.0](./prd/v0.1.0.md)、[v0.0.0](./prd/v0.0.0.md)）
+**上一版快照：** [prd/v0.1.3.md](./prd/v0.1.3.md)（更早：[v0.1.2](./prd/v0.1.2.md)、[v0.1.1](./prd/v0.1.1.md)、[v0.1.0](./prd/v0.1.0.md)、[v0.0.0](./prd/v0.0.0.md)）
 
 **设计 spec：** [specs/2026-12-02-copy-customs-design.md](./specs/2026-12-02-copy-customs-design.md) · [瑞士审校台](./specs/2026-12-02-copy-customs-swiss-desk.md) · [specs/2026-12-02-auth-env-release.md](./specs/2026-12-02-auth-env-release.md)
 **版本账本：** [VERSION.md](./VERSION.md)
@@ -31,7 +31,7 @@
 
 - 不做闯关主玩法、完整营销方案审查、多市场并发生成、真实发帖 API  
 - 不把主逻辑堆进 `inquiry/` `zhijian/` `kanshan/`  
-- 第一波不强制邮箱登录 / 官方 OAuth（框架与阶段文档先就位，默认免登录可用）  
+- 不强制邮箱登录；知乎 OAuth 作为可选能力已实现，默认仍保持免登录主路径可用  
 - 不在未稳定基础登录前混入限流、找回密码、2FA 等运营扩展  
 
 ---
@@ -70,7 +70,7 @@
 | --- | --- |
 | `/` 今日关口 | 今日雷区 + 演示入口 + 送检 |
 | `/inspect` 过关台 | 主路径 |
-| `/mine` 我的关册 | 登录分层就绪后：匿名偏好 → 正式账号关册；官方 OAuth 可选 |
+| `/mine` 我的关册 | 匿名本机关册 + 知乎登录态展示；记录仍只存本机，不云同步 |
 
 ### 3.3 体验原则（0.1.9 起强制执行）
 
@@ -97,7 +97,7 @@
 
 ### 4.2 知乎开放能力
 
-热榜 / 知乎搜索 / 全网搜索 / 直答 Agent；OAuth 按 §5 登录阶段启用。
+热榜 / 知乎搜索 / 全网搜索 / 直答 Agent；知乎 OAuth 已实现，授权成功后转换成本站会话；观猹未实现。
 
 ### 4.3 预置样本
 
@@ -114,7 +114,7 @@
 | --- | --- | --- | --- |
 | L0 / 01 | 快速运行 · 免登录 | 匿名身份可用；同一浏览器刷新保持；核心送检/报告无需注册登录 | **当前默认交付** |
 | L1 / 02 | MVP 普通登录 | 邮箱密码注册登录；匿名数据可迁移到正式账号；统一本站会话 | 框架预留，后续打开 |
-| L2 | 官方平台登录 | 观猹 / 知乎官方回调等；回调必须落成**同一套本站会话**，与普通登录体验一致 | 可选扩展 |
+| L2 | 官方平台登录 | 知乎官方回调 → **同一套本站会话**；观猹后续 | 知乎代码完成，真实联调/部署待验证 |
 | L3 | 安全与运营 | 限流、验证码、找回密码、配额等 | 基础登录稳定后再单项拆任务 |
 
 约束（摘自参考任务书，写入本仓库契约）：
@@ -124,6 +124,17 @@
 - 官方 OAuth「授权成功」≠「本站已登录」；必须转换为本站用户 + 本站会话。  
 - 退出本站 ≠ 解绑官方账号（除非产品另行规定）。  
 - 流程跑通并固定后，打包为 **Skill**：按仓库当前状态指导实现/切换不同登录层级。
+
+### 5.1 知乎 OAuth 已落地契约（0.2.0）
+
+- 授权：`GET https://openapi.zhihu.com/authorize`，仅发送 `redirect_uri`、`app_id`、`response_type=code`、`state`；不添加 scope / PKCE。生产环境由 `APP_ENV=production` 或 `NODE_ENV=production` 判定，回调地址必须 HTTPS，并禁止 URL credentials / hash。
+- 回调：只接受单个官方 `authorization_code`（最长 2048 字符），拒绝重复参数；state 为密码学随机值，签名 HttpOnly Cookie **绑定浏览器、10 分钟短时有效、回调后由浏览器删除**。当前实现不是服务端原子消费；防重放主要依赖知乎授权码一次性与 state 校验。
+- 换 Token：服务端 `POST https://openapi.zhihu.com/access_token`，表单字段 `app_id`、`app_key`、`grant_type=authorization_code`、`redirect_uri`、`code`；同时检查 HTTP、响应体、非空 `access_token`、`token_type=Bearer`（大小写不敏感）与正数 `expires_in`。
+- 用户：`GET https://openapi.zhihu.com/user`，`Authorization: Bearer <oauth_access_token>`；仅以非空 `hash_id` 作为稳定 `sub`，缺失即拒绝建立会话；`hash_id` / `fullname` / `avatar_path` 限制类型与长度，`avatar_path` 非空时必须为 HTTPS。
+- 本站会话：无数据库，`customs_session` 为 HMAC-SHA256 签名的 base64url HttpOnly Cookie，payload 含 `sub/name/avatarUrl/iat/exp`，`SameSite=Lax`，production / HTTPS 带 `Secure`，`Path=/`，7 天；用户字段有长度上限，重复同名 Cookie 拒绝读取。
+- 密钥：可选 `AUTH_SESSION_SECRET`；未配置时用 `ZHIHU_OAUTH_APP_SECRET` 经域分离 HMAC 派生会话与 state 签名密钥，绝不复用 `ZHIHU_ACCESS_SECRET`。
+- 出口：`/api/auth/me` 返回 `{user}` 或 `{user:null}` 并 `no-store`；前端只有确认非空用户后才显示登录成功，并清理 `auth` / `reason` 临时参数。`/api/auth/logout` 有 `Origin` 时校验同源（考虑转发 Host / Proto），跨源 403 且不清 Cookie，无 `Origin` 允许。登录与回调各按 IP 基础限流 20 次/分钟，超限返回稳定短码 `rate_limited`；回调失败不建立会话、不清理原本有效会话、不泄漏 token / code / app_key / 知乎原始错误。
+- 产品边界：Navbar 显示「知乎登录」或昵称 + 「退出」；`/mine` 身份卡显示知乎登录态，但关册与偏好仍只存本机，不谎称云同步。
 
 ---
 
@@ -142,6 +153,7 @@
 
 - 两套文件均只存在于本地 / 密钥库，**不得提交**到 git。  
 - 提供 `.env.example`（或分环境 example）列出变量名，不含密钥。  
+- OAuth 变量：`ZHIHU_OAUTH_APP_ID`、`ZHIHU_OAUTH_APP_SECRET`、`ZHIHU_OAUTH_REDIRECT_URI`；可选 `AUTH_SESSION_SECRET`。  
 - 测试与生产的 API 端点、OAuth redirect、数据库（若有）、Token 配额配置必须可分离，避免串环境。
 
 ### 6.2 数据库迁移门禁
@@ -171,13 +183,13 @@
 
 ## 8. 后续
 
-> 本轮提交（12-07 10:00 截止）**不含**以下任何一项，主路径仍为产品 `0.1.9` 的四关报告。
+> 本轮提交（12-07 10:00 截止）的主路径仍为产品 `0.2.0` 的四关报告；知乎 OAuth 代码模块已完成，但真实授权联调与部署仍待人工验证。以下后续项仍不含在本次交付范围。
 > 逐项详设、证据、验收与依赖链见 [plans/2026-12-03-后续扩展路线图.md](./plans/2026-12-03-后续扩展路线图.md)，上游调研见 [research/2026-12-03-功能扩展候选调研.md](./research/2026-12-03-功能扩展候选调研.md)。
 
 ### 8.1 原有后续项
 
 1. 雷区闯关 · 营销方案检查 · 备选 C「看山有一单」· 更多市场  
-2. 打开 L1 普通登录 → 按需 L2 观猹/知乎回调  
+2. 打开 L1 普通登录与匿名数据迁移；L2 知乎代码已就绪，等待真实授权联调 / 部署，观猹后续  
 3. 认证全流程固化后打包 **Auth Skill**（触发后按仓库状态引导各登录层级）  
 4. L3 安全运营单项扩展  
 

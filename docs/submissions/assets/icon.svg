@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="92" fill="#f4f0e6"/>
+  <rect x="54" y="54" width="404" height="404" rx="54" fill="none" stroke="#b3342a" stroke-width="20"/>
+  <rect x="82" y="82" width="348" height="348" rx="36" fill="none" stroke="#b3342a" stroke-width="5" stroke-opacity=".65"/>
+  <path d="M154 146H358M154 366H358" stroke="#b3342a" stroke-width="8" stroke-linecap="round" stroke-opacity=".55"/>
+  <text x="256" y="334" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="222" font-weight="800" fill="#b3342a">关</text>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#b3342a" stroke-width="3" stroke-dasharray="3 14" stroke-opacity=".45"/>
+</svg>
