@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** L0 与知乎 L2 代码已实现（产品 `0.2.0`）；L1 未实现；知乎真实授权联调 / 部署待人工验证
+**状态：** L0 与知乎 L2 已实现并部署（产品 `0.2.0`）；L1 未实现；公网跳转 / state / 失败回调已复验，真实知乎授权待用户本人完成
 **索引：** [docs/auth/README.md](../auth/README.md)
 **源任务书：** `D:\Develop\Wiki\03_Output\Hackathon\auth`
 **源码：** `customs/src/lib/auth/*` · `customs/src/app/api/auth/*` · `customs/src/components/Navbar.tsx` · `customs/src/components/mine/GateBookPanel.tsx`
@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | L0 | 匿名免登录，核心过关可用 | **已实现，默认主路径** |
 | L1 | 邮箱密码 + 匿名数据迁移 + 同一本站会话 | 预留，未实现 |
-| L2 | 知乎官方回调 → 无数据库本站签名会话 | **代码已实现；真实联调 / 部署待人工验证** |
+| L2 | 知乎官方回调 → 无数据库本站签名会话 | **已部署；公网跳转 / state / 失败回调已复验，真实授权待用户本人完成** |
 | L2 | 观猹官方回调 | 未实现 |
 | L3 | 账号级限流、验证码、找回密码等 | 未开始；当前 `/api/inspect`、`/api/auth/login`、`/api/auth/callback` 各有 20 次/分钟基础 IP 限流 |
 

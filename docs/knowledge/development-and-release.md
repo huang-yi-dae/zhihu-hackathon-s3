@@ -69,7 +69,7 @@ npm run build
 - 运行：`PORT=3000`、`HOSTNAME=0.0.0.0`
 - 规格：`0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`
 - 密钥：仅 CloudRun 环境变量 `LLM_API_KEY` / `ZHIHU_ACCESS_SECRET` / `ZHIHU_OAUTH_APP_ID` / `ZHIHU_OAUTH_APP_SECRET` / `ZHIHU_OAUTH_REDIRECT_URI` / 可选 `AUTH_SESSION_SECRET`；本地 `.env.local.test` / `.env.local.production` 均 gitignore
-- 产品 `0.2.0` 本次未部署；知乎 OAuth 真实授权联调与公网回调复验待人工完成
+- 产品 `0.2.0` 已部署（`copy-customs-013`）；公网授权跳转、state Cookie、失败回调与登录入口已复验，真实知乎授权待用户本人完成
 
 重新部署（在 `customs/` 目录）：
 
@@ -91,4 +91,4 @@ npm run deploy:cloudrun
 - [x] `VERSION.md`、PRD、知识库与代码一致
 - [x] `.env.example` 齐全；`.env.local*` 已 gitignore，密钥未入库
 - [x] 无持久化 schema，账本已标明「无需迁移」
-- [ ] 知乎 OAuth 真实授权联调与部署（待人工）
+- [ ] 知乎 OAuth 真实授权联调（已部署，公网入口已复验；待用户本人授权）

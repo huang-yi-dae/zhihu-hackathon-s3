@@ -76,7 +76,7 @@ customs/
 
 ## 部署形态
 
-CloudBase CloudRun（环境 `dae`，服务 `copy-customs`）使用 Next.js standalone 多阶段 Docker 镜像。容器监听 `3000`，规格为 `0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`，公网地址为 `https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com`。产品 `0.2.0` 本次未部署，公网仍可能是旧版产物。
+CloudBase CloudRun（环境 `dae`，服务 `copy-customs`）使用 Next.js standalone 多阶段 Docker 镜像。容器监听 `3000`，规格为 `0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`，公网地址为 `https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com`。产品 `0.2.0` 已部署（版本 `copy-customs-013`）；公网授权跳转、state Cookie、失败回调与登录入口已复验，真实知乎授权待用户本人完成。
 
 第三方 LLM 密钥只通过 CloudRun 环境变量注入；代码、镜像和归档包不包含密钥。无密钥时仍以 `demo` / `rules` 完整体验。
 
