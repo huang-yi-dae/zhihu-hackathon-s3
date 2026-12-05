@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** 已实现（产品 `0.3.0`）
+**状态：** 已实现（产品 `0.3.2`）
 **源码：** `customs/src/lib/zhihu/client.ts` · `customs/src/lib/llm/client.ts` · `customs/src/lib/auth/zhihu-oauth.ts`
 
 ## 知乎能力

@@ -51,7 +51,7 @@ export function ReviewDesk() {
   return (
     <div className="panel">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-desk-900 px-4 py-3">
-        <p className="font-mono text-xs tracking-[0.1em] text-desk-500">REVIEW DESK / 示例</p>
+
         <span className={`border px-2 py-0.5 text-xs font-semibold ${style.ring} ${style.text}`}>
           {VERDICT_LABEL[report.verdict]}
         </span>

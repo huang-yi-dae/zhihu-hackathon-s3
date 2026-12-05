@@ -17,7 +17,7 @@ cp .env.local.test .env.local     # Next 只读 .env.local
 npm run dev                       # http://localhost:3000
 ```
 
-**不配置任何 key 也能完整体验**：首页点演示样本 → `/inspect` 出 `engine=demo` 报告；自己粘贴文案 → `engine=rules` 规则报告。产品 `0.3.1` 起，首页聚焦日本 × TikTok；报告展示稳定证据锚点、风险 / 整体可信度与安全事实校验，日本样本额外提供日文定稿。
+**不配置任何 key 也能完整体验**：首页点演示样本 → `/inspect` 出 `engine=demo` 报告；自己粘贴文案 → `engine=rules` 规则报告。产品 `0.3.2` 起，首页聚焦日本 × TikTok；报告展示稳定证据锚点、风险 / 整体可信度与安全事实校验，日本样本额外提供日文定稿。
 
 如需知乎登录，在本地环境文件配置 `ZHIHU_OAUTH_APP_ID`、`ZHIHU_OAUTH_APP_SECRET`、`ZHIHU_OAUTH_REDIRECT_URI`；可选 `AUTH_SESSION_SECRET`。未配置时点击「知乎登录」会回到首页并显示 `not_configured`，不影响免登录主路径。
 
@@ -100,4 +100,4 @@ npm run deploy:cloudrun
 
 ## 登录水位
 
-当前为 **L0 免登录主路径 + 知乎 L2 可选登录**（能力始于产品 `0.2.0`，当前产品 `0.3.1`）：匿名 ID、关册与偏好仍存 `localStorage`，刷新保持，不上传服务端。知乎 OAuth 已实现授权、浏览器绑定且 10 分钟有效的签名 state、换 Token、用户拉取、7 天签名 HttpOnly 会话、`/api/auth/me`、同源校验 `logout`，以及登录 / 回调各 20 次/分钟基础 IP 限流；state 不是服务端原子消费，防重放主要依赖知乎授权码一次性与 state 校验。Navbar 与关册身份卡会显示登录态，但不谎称关册云同步。真实知乎授权、刷新保持、退出清除与重新登录均已通过；L1 邮箱登录与观猹未实现。详见 [../docs/auth/README.md](../docs/auth/README.md)。
+当前为 **L0 免登录主路径 + 知乎 L2 可选登录**（能力始于产品 `0.2.0`，当前产品 `0.3.2`）：匿名 ID、关册与偏好仍存 `localStorage`，刷新保持，不上传服务端。知乎 OAuth 已实现授权、浏览器绑定且 10 分钟有效的签名 state、换 Token、用户拉取、7 天签名 HttpOnly 会话、`/api/auth/me`、同源校验 `logout`，以及登录 / 回调各 20 次/分钟基础 IP 限流；state 不是服务端原子消费，防重放主要依赖知乎授权码一次性与 state 校验。Navbar 与关册身份卡会显示登录态，但不谎称关册云同步。真实知乎授权、刷新保持、退出清除与重新登录均已通过；L1 邮箱登录与观猹未实现。详见 [../docs/auth/README.md](../docs/auth/README.md)。

@@ -56,12 +56,7 @@ export function Navbar() {
           <span className="flex h-8 w-8 items-center justify-center border border-desk-900 text-xs font-bold text-desk-900">
             关
           </span>
-          <span className="text-sm font-semibold tracking-wide text-desk-900">
-            过海关
-            <span className="ml-1.5 hidden text-xs font-normal text-desk-500 lg:inline">
-              COPY CUSTOMS / EDITORIAL DESK
-            </span>
-          </span>
+          <span className="text-sm font-semibold tracking-wide text-desk-900">过海关</span>
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <nav className="flex items-center gap-1 text-xs sm:text-sm" aria-label="主导航">

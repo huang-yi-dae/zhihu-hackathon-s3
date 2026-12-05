@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ReviewDesk } from "@/components/home/ReviewDesk";
 import { DEFAULT_SAMPLE_ID, sampleSummaries } from "@/lib/data/samples";
-import { isLlmConfigured } from "@/lib/llm/client";
-import { JAPAN_FIRST_NOTICE, VERDICT_LABEL, type Verdict } from "@/lib/analysis/types";
+import { VERDICT_LABEL, type Verdict } from "@/lib/analysis/types";
 
 export const dynamic = "force-dynamic";
 
@@ -14,19 +13,14 @@ const VERDICT_STYLE: Record<Verdict, string> = {
 
 export default async function HomePage() {
   const cards = sampleSummaries().filter((card) => card.defaultMarket === "jp").slice(0, 3);
-  const liveReady = isLlmConfigured();
 
   return (
     <div className="space-y-12">
       <section className="grid items-center gap-8 py-6 lg:grid-cols-12 lg:gap-10 lg:py-10">
         <div className="lg:col-span-6">
-          <p className="font-mono text-xs tracking-[0.12em] text-redline">COPY CUSTOMS / JAPAN FIRST</p>
-          <h1 className="mt-4 text-4xl font-black leading-[1.08] tracking-tight text-desk-900 sm:text-5xl lg:text-6xl">
+          <h1 className="text-4xl font-black leading-[1.08] tracking-tight text-desk-900 sm:text-5xl lg:text-6xl">
             好文案，<br />先过审校这一关。
           </h1>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-desk-700">
-            日本 TikTok 文案审校：<span className="font-semibold text-desk-900">中文改稿 + 日文定稿</span>，每条风险都带可信度和证据。
-          </p>
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link
               href={`/inspect?sample=${DEFAULT_SAMPLE_ID}`}
@@ -41,12 +35,7 @@ export default async function HomePage() {
               粘贴自己的文案
             </Link>
           </div>
-          <p className="mt-4 text-xs leading-5 text-desk-500">
-            无需登录 · 无 Key 可演示 · {liveReady ? "实时审校约 20–60 秒" : "当前为演示 / 规则模式"}
-          </p>
-          <p className="mt-5 border-l-2 border-redline pl-3 text-xs leading-5 text-desk-500">
-            {JAPAN_FIRST_NOTICE}
-          </p>
+
         </div>
         <div className="lg:col-span-6">
           <ReviewDesk />

@@ -9,7 +9,7 @@
 | 入口 | 说明 |
 | --- | --- |
 | [docs/PRD.md](./docs/PRD.md) | 当前需求真源（PRD `0.1.5`） |
-| [docs/VERSION.md](./docs/VERSION.md) | 产品版本（`0.3.1`）+ PRD 版本账本 |
+| [docs/VERSION.md](./docs/VERSION.md) | 产品版本（`0.3.2`）+ PRD 版本账本 |
 | [docs/submissions/copy-customs-计划书.md](./docs/submissions/copy-customs-计划书.md) | 黑客松产品说明计划书 |
 | [docs/submissions/2026-12-05-初审提交材料.md](./docs/submissions/2026-12-05-初审提交材料.md) | 初审字段、知乎场景价值、封面与 Icon |
 | [docs/specs/](./docs/specs/) | 设计 / 技术 spec |
@@ -22,7 +22,7 @@
 
 | 作品 | 赛道 | 状态 | 一句话 |
 | --- | --- | --- | --- |
-| **过海关 Copy Customs** | AI × 出海 | **主攻（产品 `0.3.1`，可运行）** | 日本优先文案审校——通关章 · 雷点 · 证据可信度 · 中日定稿 |
+| **过海关 Copy Customs** | AI × 出海 | **主攻（产品 `0.3.2`，可运行）** | 日本优先文案审校——通关章 · 雷点 · 证据可信度 · 中日定稿 |
 | 询盘医生 | AI × 出海 | 资产（目录未入库） | 外贸询盘 AI 首诊台 |
 | 知辨 | AI × 知识与探索 | 资产（目录未入库） | 观点光谱 · 思辨仪器 |
 | 看山伴侣 | AI × 陪伴与交互 | 资产（目录未入库） | 刘看山桌面陪伴 Agent |
@@ -91,7 +91,7 @@ cd customs && npm test && npm run lint && npm run build
 
 ## 项目进度
 
-**过海关（主攻 · 产品 `0.3.1`）**
+**过海关（主攻 · 产品 `0.3.2`）**
 - [x] 选题与方案一设计确认（文案海关 · 日/韩/东南亚）
 - [x] 根 `docs/` + `AGENTS.md` + Wiki + PRD `0.1.5`
 - [x] 创建 `customs/` 并实现过关台（规则引擎 32 条 / 10 样本 / 三态降级 / 三页面 / 4 条核心 API + auth 挂钩）

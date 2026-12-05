@@ -69,8 +69,8 @@ npm run build
 - 运行：`PORT=3000`、`HOSTNAME=0.0.0.0`
 - 规格：`0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`
 - 密钥：仅 CloudRun 环境变量 `LLM_API_KEY` / `ZHIHU_ACCESS_SECRET` / `ZHIHU_OAUTH_APP_ID` / `ZHIHU_OAUTH_APP_SECRET` / `ZHIHU_OAUTH_REDIRECT_URI` / 可选 `AUTH_SESSION_SECRET`；本地 `.env.local.test` / `.env.local.production` 均 gitignore
-- 公网当前为产品 `0.3.1`；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过
-- 产品 `0.3.1` 已部署并通过 160 项测试 / lint / build；首页减负与公网实时样本复验通过，**无需迁移**
+- 公网当前为产品 `0.3.2`；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过
+- 产品 `0.3.2` 已部署并通过 160 项测试 / lint / build；首页减负与公网实时样本复验通过，**无需迁移**
 
 重新部署（在 `customs/` 目录）：
 
