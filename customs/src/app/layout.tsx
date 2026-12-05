@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
+import { SkipLink } from "@/components/SkipLink";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
 
 export const metadata: Metadata = {
   title: "过海关 Copy Customs · 文案文化海关",
   description:
-    "把推广文案与对外话术送进日本 / 韩国 / 东南亚文化海关：通关章、雷点、本地化定稿、平台语气与依据。",
+    "把推广文案与对外话术送进日本 / 韩国 / 东南亚文化海关：标出雷点、给出依据，并生成可直接发布的本地化定稿。",
 };
 
 export default function RootLayout({
@@ -16,11 +17,11 @@ export default function RootLayout({
     <html lang="zh-CN">
       <body className="min-h-screen">
         <AuthProvider>
+          <SkipLink />
           <Navbar />
-          <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-6 sm:px-6">
+          <main id="main-content" tabIndex={-1} className="site-main">
             {children}
           </main>
-
         </AuthProvider>
       </body>
     </html>

@@ -1,6 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  clearQuickDraft,
+  readQuickDraft,
+  type QuickDraft,
+} from "@/components/home/QuickInspectForm";
 import { ReportView } from "./ReportView";
 import {
   appendGateBook,
@@ -23,6 +29,25 @@ import {
   type Market,
   type Platform,
 } from "@/lib/analysis/types";
+
+export type QuickInspectIntent = "auto-submit" | "edit" | "none";
+
+export function getQuickInspectIntent(
+  quickMode: boolean,
+  editMode: boolean,
+  draft: QuickDraft | null,
+): QuickInspectIntent {
+  if (!quickMode || !draft) return "none";
+  return editMode || draft.autoSubmit === false ? "edit" : "auto-submit";
+}
+
+export function shouldFocusQuickEditor(
+  quickMode: boolean,
+  editMode: boolean,
+  draft: QuickDraft | null,
+): boolean {
+  return quickMode && (editMode || draft?.autoSubmit === false);
+}
 
 export interface InspectFormProps {
   initialText: string;
@@ -113,6 +138,9 @@ export function InspectForm({
   sampleMissing,
   liveReady,
 }: InspectFormProps) {
+  const searchParams = useSearchParams();
+  const quickMode = searchParams.get("quick") === "1";
+  const editMode = searchParams.get("edit") === "1";
   const { ready: gateBookReady, entries: gateEntries } = useGateBook();
   const preferences = usePreferences();
   // 关册回看：记录来自 localStorage，服务端渲染时还没有，所以用「派生 + 覆盖」而不是在 effect 里 setState
@@ -129,6 +157,10 @@ export function InspectForm({
   const [marketChoice, setMarketChoice] = useState<Market | null>(null);
   const [platformChoice, setPlatformChoice] = useState<Platform | null>(null);
   const [sampleDropped, setSampleDropped] = useState(false);
+  const [quickDraft, setQuickDraft] = useState<QuickDraft | null>(null);
+  const [quickReady, setQuickReady] = useState(!quickMode);
+  const [quickError, setQuickError] = useState("");
+  const quickLoadedRef = useRef(false);
 
   const followsInitial = Boolean(initialSampleId) || Boolean(initialEntryId);
   const text =
@@ -179,6 +211,46 @@ export function InspectForm({
   useEffect(() => {
     scopeRef.current = { market, platform };
   }, [market, platform]);
+
+  // 快速送检只通过 sessionStorage 交接文案；读取后立即清除，避免重复自动送检。
+  useEffect(() => {
+    if (!quickMode) {
+      quickLoadedRef.current = false;
+      return;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      if (!active || quickLoadedRef.current) return;
+      quickLoadedRef.current = true;
+      const savedDraft = readQuickDraft();
+      clearQuickDraft();
+      if (savedDraft) {
+        setQuickDraft(savedDraft);
+        setDraft(savedDraft.text);
+        setMarketChoice(savedDraft.market);
+        setPlatformChoice(savedDraft.platform);
+        setSampleDropped(true);
+        setQuickError("");
+      } else {
+        setQuickDraft(null);
+        setDraft("");
+        setSampleDropped(true);
+        setQuickError("快速送检草稿未找到，请重新粘贴文案后开始审校。");
+      }
+      setQuickReady(true);
+    }, 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [quickMode]);
+
+  useEffect(() => {
+    if (!quickMode || !quickReady) return;
+    if (shouldFocusQuickEditor(quickMode, editMode, quickDraft)) {
+      textareaRef.current?.focus();
+    }
+  }, [editMode, quickDraft, quickMode, quickReady]);
 
   // 用户在等待期间自己滚动过，就不再替他滚到通关章
   useEffect(() => {
@@ -300,29 +372,52 @@ export function InspectForm({
     }
   }, []);
 
-  // 进页面即按意图行动：关册记录 / 演示样本直接送检。
-  // 推迟到挂载完成后触发：卸载或严格模式二次挂载时取消上一次，保证只送检一次。
+  // 进页面即按意图行动：允许自动送检的快速草稿 / 关册记录 / 演示样本直接送检。
+  // 模板草稿与 edit=1 只进入编辑态；推迟到挂载后触发，避免严格模式重复请求。
   useEffect(() => {
-    if (autoRanRef.current) return;
-    const payload: RunPayload | null = initialEntryId
-      ? gateBookReady && entryValid && entry
+    if (autoRanRef.current || (quickMode && !quickReady)) return;
+    if (quickMode && getQuickInspectIntent(quickMode, editMode, quickDraft) !== "auto-submit") return;
+    const payload: RunPayload | null = quickMode
+      ? quickDraft
         ? {
-            text: entry.text as string,
-            market: entry.market as Market,
-            platform: entry.platform as Platform,
-            title: entry.title,
+            text: quickDraft.text,
+            market: quickDraft.market,
+            platform: quickDraft.platform,
           }
         : null
-      : initialSampleId
-        ? { text: initialText, market: initialMarket, platform: initialPlatform, sampleId: initialSampleId }
-        : null;
+      : initialEntryId
+        ? gateBookReady && entryValid && entry
+          ? {
+              text: entry.text as string,
+              market: entry.market as Market,
+              platform: entry.platform as Platform,
+              title: entry.title,
+            }
+          : null
+        : initialSampleId
+          ? { text: initialText, market: initialMarket, platform: initialPlatform, sampleId: initialSampleId }
+          : null;
     if (!payload) return;
     const timer = setTimeout(() => {
       autoRanRef.current = true;
       void runInspect(payload);
     }, 0);
     return () => clearTimeout(timer);
-  }, [entry, entryValid, gateBookReady, initialEntryId, initialSampleId, initialText, initialMarket, initialPlatform, runInspect]);
+  }, [
+    entry,
+    entryValid,
+    editMode,
+    gateBookReady,
+    initialEntryId,
+    initialSampleId,
+    initialText,
+    initialMarket,
+    initialPlatform,
+    quickDraft,
+    quickMode,
+    quickReady,
+    runInspect,
+  ]);
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -339,6 +434,7 @@ export function InspectForm({
     setDraft(value);
     setUndo(null);
     if (error) setError("");
+    if (quickError) setQuickError("");
     // 手改文案后不再按样本走预烘焙，避免结果与输入不符。
     // 这里只清本地 sampleId，不改 URL：改 URL 会让服务端重新按 query（或默认样本）
     // 渲染并重挂载表单，刚输入的内容会被覆盖。
@@ -384,15 +480,17 @@ export function InspectForm({
 
   return (
     <div className="space-y-6">
-      {(sampleMissing || entryMissing) && (
-        <p role="status" className="border border-amber bg-amber/5 px-4 py-3 text-sm text-desk-700">
-          {sampleMissing
-            ? "示例链接已失效，已为你载入默认示例。"
-            : "这条记录已不在本机关册里，请重新粘贴文案送检。"}
+      {(sampleMissing || entryMissing || quickError) && (
+        <p role="status" className="rounded-control border border-amber bg-amber/5 px-4 py-3 text-sm text-desk-700">
+          {quickError
+            ? quickError
+            : sampleMissing
+              ? "示例链接已失效，已为你载入默认示例。"
+              : "这条记录已不在本机关册里，请重新粘贴文案送检。"}
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="panel p-5 sm:p-6">
+      <form onSubmit={handleSubmit} className="inspect-form panel p-5 sm:p-6 print:hidden">
         <div className="border-b border-desk-900 pb-4">
           <p className="font-mono text-xs tracking-[0.1em] text-redline">INPUT / 送检文案</p>
           <h1 className="mt-1 text-2xl font-bold text-desk-900">过关台</h1>

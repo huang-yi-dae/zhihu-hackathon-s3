@@ -8,8 +8,8 @@
 
 | 入口 | 说明 |
 | --- | --- |
-| [docs/PRD.md](./docs/PRD.md) | 当前需求真源（PRD `0.1.5`） |
-| [docs/VERSION.md](./docs/VERSION.md) | 产品版本（`0.3.2`）+ PRD 版本账本 |
+| [docs/PRD.md](./docs/PRD.md) | 当前需求真源（PRD `0.2.0`） |
+| [docs/VERSION.md](./docs/VERSION.md) | 产品版本（`0.4.0`）+ PRD 版本账本 |
 | [docs/submissions/copy-customs-计划书.md](./docs/submissions/copy-customs-计划书.md) | 黑客松产品说明计划书 |
 | [docs/submissions/2026-12-05-初审提交材料.md](./docs/submissions/2026-12-05-初审提交材料.md) | 初审字段、知乎场景价值、封面与 Icon |
 | [docs/specs/](./docs/specs/) | 设计 / 技术 spec |
@@ -22,7 +22,7 @@
 
 | 作品 | 赛道 | 状态 | 一句话 |
 | --- | --- | --- | --- |
-| **过海关 Copy Customs** | AI × 出海 | **主攻（产品 `0.3.2`，可运行）** | 日本优先文案审校——通关章 · 雷点 · 证据可信度 · 中日定稿 |
+| **过海关 Copy Customs** | AI × 出海 | **主攻（产品 `0.4.0`，可运行）** | 日本优先文案审校——通关章 · 雷点 · 证据可信度 · 中日定稿 |
 | 询盘医生 | AI × 出海 | 资产（目录未入库） | 外贸询盘 AI 首诊台 |
 | 知辨 | AI × 知识与探索 | 资产（目录未入库） | 观点光谱 · 思辨仪器 |
 | 看山伴侣 | AI × 陪伴与交互 | 资产（目录未入库） | 刘看山桌面陪伴 Agent |
@@ -91,16 +91,16 @@ cd customs && npm test && npm run lint && npm run build
 
 ## 项目进度
 
-**过海关（主攻 · 产品 `0.3.2`）**
+**过海关（主攻 · 产品 `0.4.0`）**
 - [x] 选题与方案一设计确认（文案海关 · 日/韩/东南亚）
-- [x] 根 `docs/` + `AGENTS.md` + Wiki + PRD `0.1.5`
+- [x] 根 `docs/` + `AGENTS.md` + Wiki + PRD `0.2.0`
 - [x] 创建 `customs/` 并实现过关台（规则引擎 32 条 / 10 样本 / 三态降级 / 三页面 / 4 条核心 API + auth 挂钩）
 - [x] 全量 UX 收口：自动送检 / 口径恢复 / 过期重查 / 清空撤销 / 关册确认 / 中文三态与证据来源
 - [x] 日本优先：稳定证据锚点 / 风险与整体置信度 / 安全事实校验 / 日文定稿独立复制
-- [x] `npm test`（160 项）、`npm run lint`、`npm run build` 全绿
+- [x] `npm test`（197 项）、`npm run lint`、`npm run build` 全绿
 - [x] 产品说明计划书
 - [x] 知乎开放平台搜索 / 全网搜索接入（无密钥或失败自动降级 mock）
-- [x] 「瑞士审校台」亮色主题：严格栅格 / 朱红审校标记 / 原文定稿对照，1440 与 375 浏览器检查通过
+- [x] Editorial Clearance OS 全新视觉：首页直接送检 / 场景模板 / 风险总览 / 双稿对照 / 报告导出，375 / 768 / 1024 / 1440 检查通过
 - [x] 公网链接：https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com
 - [ ] 演示视频
 

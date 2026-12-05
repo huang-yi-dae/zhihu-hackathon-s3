@@ -53,7 +53,7 @@ npm install
 cp .env.example .env.local.test          # Windows: copy .env.example .env.local.test
 cp .env.local.test .env.local            # Windows: copy .env.local.test .env.local
 npm run dev
-npm test        # node:test + tsx，160 项（含 38 项 OAuth / 会话 / auth 路由）
+npm test        # node:test + tsx，197 项（含 38 项 OAuth / 会话 / auth 路由）
 npm run lint
 npm run build
 ```
@@ -69,8 +69,8 @@ npm run build
 - 运行：`PORT=3000`、`HOSTNAME=0.0.0.0`
 - 规格：`0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`
 - 密钥：仅 CloudRun 环境变量 `LLM_API_KEY` / `ZHIHU_ACCESS_SECRET` / `ZHIHU_OAUTH_APP_ID` / `ZHIHU_OAUTH_APP_SECRET` / `ZHIHU_OAUTH_REDIRECT_URI` / 可选 `AUTH_SESSION_SECRET`；本地 `.env.local.test` / `.env.local.production` 均 gitignore
-- 公网当前为产品 `0.3.2`；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过
-- 产品 `0.3.2` 已部署并通过 160 项测试 / lint / build；首页减负与公网实时样本复验通过，**无需迁移**
+- 公网当前为产品 `0.4.0`；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过
+- 产品 `0.4.0` 已部署并通过 197 项测试 / lint / build；首页送检、模板、风险总览、双稿与导出复验通过，**无需迁移**
 
 重新部署（在 `customs/` 目录）：
 

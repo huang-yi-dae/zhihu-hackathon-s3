@@ -2,7 +2,7 @@
 
 [返回 Wiki 首页](./README.md)
 
-**状态：** 产品 `0.3.2` / PRD `0.1.5` 已部署；首页聚焦日本 × TikTok，公网实时样本已验证中文审校稿、日文定稿、可信度与证据 ID，知乎 OAuth 真实联调已通过
+**状态：** 产品 `0.4.0` / PRD `0.2.0` 已部署；首页可直接送检，场景模板、风险总览、双稿对照与报告导出已上线，知乎 OAuth 真实联调已通过
 
 ## 应用形态
 
@@ -78,7 +78,7 @@ customs/
 
 ## 部署形态
 
-CloudBase CloudRun（环境 `dae`，服务 `copy-customs`）使用 Next.js standalone 多阶段 Docker 镜像。容器监听 `3000`，规格为 `0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`，公网地址为 `https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com`。公网当前为产品 `0.3.2`；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过。0.3.2 首页减负为“一个主张、一个主动作、三个日本案例”，实时样本已验证中文审校稿、日文定稿、可信度与证据 ID。
+CloudBase CloudRun（环境 `dae`，服务 `copy-customs`）使用 Next.js standalone 多阶段 Docker 镜像。容器监听 `3000`，规格为 `0.5 CPU / 1 GB / MinNum=0 / MaxNum=1`，公网地址为 `https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com`。公网当前为产品 `0.4.0`；知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过。0.4.0 首页减负为“一个主张、一个主动作、三个日本案例”，实时样本已验证中文审校稿、日文定稿、可信度与证据 ID。
 
 第三方 LLM 密钥只通过 CloudRun 环境变量注入；代码、镜像和归档包不包含密钥。无密钥时仍以 `demo` / `rules` 完整体验。
 

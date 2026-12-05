@@ -10,7 +10,7 @@
 
 实现前（尚无 `customs/` 可运行包）：只维护本账本与 PRD；实现后同步 `customs/package.json` + `PRODUCT_VERSION`。
 
-**当前产品版本：`0.3.0`**（真源：`customs/package.json` 与 `customs/src/lib/version.ts`，由 `customs/src/lib/version.test.ts` 守卫一致性）。
+**当前产品版本：`0.4.0`**（真源：`customs/package.json` 与 `customs/src/lib/version.ts`，由 `customs/src/lib/version.test.ts` 守卫一致性）。
 
 ---
 
@@ -40,3 +40,4 @@
 | 2026-12-05 | `0.3.0` | `0.1.5` | 0.3.0 最终安全收敛与部署：事实校验改为“概念 + 极性”并覆盖正常语序、反向认证 / 成分 / 零库存、医疗新增与日文否定；证据窄映射消除误关联；`npm test` 160/160、`lint` / `build` 通过；CloudRun 全量部署后公网实时样本返回中文审校稿、日文定稿、可信度与证据 ID，改动样本文本不再返回预烘焙报告；**无需迁移** | [流水线](./knowledge/inspect-pipeline.md) · [部署与发布](./knowledge/development-and-release.md) · [PROGRESS](../PROGRESS.md) |
 | 2026-12-05 | `0.3.1` | `0.1.5` | 首页减负：收敛为“一个主张、一个主动作、三个日本案例”，移除流程、今日雷区、审校原则与 10 条长列表；保留右侧示例报告与日本优先说明；封面截图同步更新；`npm test` 160/160、`lint` / `build` 通过；**无需迁移** | `customs/src/app/page.tsx` · [提交材料](./submissions/2026-12-05-初审提交材料.md) · [PROGRESS](../PROGRESS.md) |
 | 2026-12-06 | `0.3.2` | `0.1.5` | 首页文字清理：删除指定英文标签、说明文字、日本优先提示与页脚，仅保留标题、按钮、示例报告和三个案例；封面同步更新；`npm test` 160/160、`lint` / `build` 通过；**无需迁移** | `customs/src/app/{layout,page}.tsx` · `customs/src/components/{Navbar,home/ReviewDesk}.tsx` · [提交材料](./submissions/2026-12-05-初审提交材料.md) |
+| 2026-12-06 | `0.4.0` | `0.2.0` | 全新改版：Editorial Clearance OS 视觉系统、首页直接送检、6 个场景模板、风险总览、中日双稿对照、Markdown 导出 / 分享摘要 / 打印专用版式；新增 GitHub Actions CI；`npm test` 197/197、`lint` / `build` 通过；PRD 升 `0.2.0` 并补 `v0.1.5` 快照；**无需迁移** | [PRD](./PRD.md) · [快照](./prd/v0.1.5.md) · [设计系统](../design-system/copy-customs/MASTER.md) · [提交材料](./submissions/2026-12-05-初审提交材料.md) · [PROGRESS](../PROGRESS.md) |

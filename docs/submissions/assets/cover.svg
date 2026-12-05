@@ -1,62 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
   <defs>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#2b2118" flood-opacity=".16"/>
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#102A2C" flood-opacity=".14"/>
     </filter>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M40 0H0V40" fill="none" stroke="#1b1b1b" stroke-opacity=".045" stroke-width="1"/>
+      <path d="M40 0H0V40" fill="none" stroke="#102A2C" stroke-opacity=".04" stroke-width="1"/>
     </pattern>
   </defs>
-  <rect width="1600" height="900" fill="#f4f0e6"/>
+  <rect width="1600" height="900" fill="#F5F6F2"/>
   <rect width="1600" height="900" fill="url(#grid)"/>
-  <path d="M0 842H1600" stroke="#1b1b1b" stroke-opacity=".16"/>
+  <path d="M0 842H1600" stroke="#D8DFDB"/>
 
-  <g font-family="'Microsoft YaHei','PingFang SC',sans-serif">
-    <rect x="72" y="54" width="48" height="48" rx="4" fill="none" stroke="#b3342a" stroke-width="3"/>
-    <text x="96" y="89" text-anchor="middle" font-size="28" font-weight="700" fill="#b3342a">关</text>
-    <text x="138" y="88" font-size="22" font-weight="700" letter-spacing="2" fill="#1b1b1b">过海关 COPY CUSTOMS</text>
-    <text x="1528" y="86" text-anchor="end" font-size="16" letter-spacing="3" fill="#6b665e">ZHIHU HACKATHON S3 / AI × 出海</text>
+  <g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif">
+    <rect x="72" y="54" width="48" height="48" rx="12" fill="#102A2C"/>
+    <text x="96" y="89" text-anchor="middle" font-size="28" font-weight="700" fill="#FFFFFF">关</text>
+    <text x="138" y="88" font-size="22" font-weight="700" letter-spacing="2" fill="#102A2C">过海关 COPY CUSTOMS</text>
+    <text x="1528" y="86" text-anchor="end" font-size="16" letter-spacing="3" fill="#51615F">ZHIHU HACKATHON S3 / AI × 出海</text>
 
-    <text x="76" y="230" font-size="18" font-weight="700" letter-spacing="4" fill="#b3342a">CULTURE CUSTOMS FOR GLOBAL COPY</text>
-    <text x="72" y="346" font-size="92" font-weight="800" letter-spacing="-4" fill="#171717">好文案，</text>
-    <text x="72" y="454" font-size="92" font-weight="800" letter-spacing="-4" fill="#171717">先过审校这一关。</text>
-    <text x="78" y="526" font-size="25" fill="#57524a">日本市场完整演示 · 中文审校稿 + 日文定稿</text>
-    <text x="78" y="568" font-size="25" fill="#57524a">风险带可信度与证据 ID，改写不编造事实。</text>
+    <text x="76" y="230" font-size="18" font-weight="700" letter-spacing="4" fill="#0F766E">EDITORIAL CLEARANCE OS</text>
+    <text x="72" y="346" font-size="92" font-weight="800" letter-spacing="-4" fill="#102A2C">好文案，</text>
+    <text x="72" y="454" font-size="92" font-weight="800" letter-spacing="-4" fill="#102A2C">体面过关。</text>
+    <text x="78" y="526" font-size="25" fill="#51615F">首页直接送检 · 场景模板 · 风险总览</text>
+    <text x="78" y="568" font-size="25" fill="#51615F">中文审校稿 + 日文定稿，报告可直接导出。</text>
 
     <g transform="translate(76 628)">
-      <rect width="164" height="48" rx="24" fill="#171717"/>
-      <text x="82" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#f4f0e6">日本优先</text>
-      <rect x="180" width="164" height="48" rx="24" fill="#e6dfd1"/>
-      <text x="262" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#171717">中文 + 日文</text>
-      <rect x="360" width="188" height="48" rx="24" fill="#e6dfd1"/>
-      <text x="454" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#171717">可信度可核对</text>
+      <rect width="164" height="48" rx="12" fill="#102A2C"/>
+      <text x="82" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">直接送检</text>
+      <rect x="180" width="188" height="48" rx="12" fill="#E6F4F1"/>
+      <text x="274" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#0F766E">6 个场景模板</text>
+      <rect x="384" width="164" height="48" rx="12" fill="#E6F4F1"/>
+      <text x="466" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#0F766E">中日双稿</text>
     </g>
 
     <g transform="translate(76 746)">
-      <text font-size="15" letter-spacing="3" fill="#8a8378">RULE SIGNAL → CULTURE REVIEW → PLATFORM TONE → FINAL COPY</text>
-      <path d="M0 34H684" stroke="#b3342a" stroke-width="3"/>
-      <circle cx="0" cy="34" r="6" fill="#b3342a"/>
-      <circle cx="228" cy="34" r="6" fill="#b3342a"/>
-      <circle cx="456" cy="34" r="6" fill="#b3342a"/>
-      <circle cx="684" cy="34" r="6" fill="#1f6b4f"/>
+      <text font-size="15" letter-spacing="3" fill="#51615F">INPUT → RISK → EVIDENCE → FINAL COPY</text>
+      <path d="M0 34H684" stroke="#0F766E" stroke-width="3"/>
+      <circle cx="0" cy="34" r="6" fill="#0F766E"/>
+      <circle cx="228" cy="34" r="6" fill="#0F766E"/>
+      <circle cx="456" cy="34" r="6" fill="#0F766E"/>
+      <circle cx="684" cy="34" r="6" fill="#18794E"/>
     </g>
 
     <g filter="url(#shadow)">
-      <rect x="770" y="138" width="758" height="626" rx="10" fill="#fffdf8" stroke="#1b1b1b" stroke-opacity=".18"/>
-      <rect x="770" y="138" width="758" height="58" rx="10" fill="#fffdf8"/>
-      <path d="M770 196H1528" stroke="#1b1b1b" stroke-opacity=".12"/>
-      <circle cx="800" cy="167" r="5" fill="#b3342a"/>
-      <circle cx="820" cy="167" r="5" fill="#d5b46f"/>
-      <circle cx="840" cy="167" r="5" fill="#1f6b4f"/>
-      <text x="866" y="173" font-size="14" letter-spacing="2" fill="#6b665e">EDITORIAL DESK / JAPAN FIRST</text>
-      <text x="1502" y="173" text-anchor="end" font-size="14" font-weight="700" fill="#b3342a">v0.3.2</text>
+      <rect x="770" y="138" width="758" height="626" rx="20" fill="#FFFFFF" stroke="#D8DFDB"/>
+      <rect x="770" y="138" width="758" height="58" rx="20" fill="#FFFFFF"/>
+      <path d="M770 196H1528" stroke="#D8DFDB"/>
+      <circle cx="800" cy="167" r="5" fill="#B42318"/>
+      <circle cx="820" cy="167" r="5" fill="#D5B46F"/>
+      <circle cx="840" cy="167" r="5" fill="#18794E"/>
+      <text x="866" y="173" font-size="14" letter-spacing="2" fill="#51615F">EDITORIAL DESK / QUICK INSPECT</text>
+      <text x="1502" y="173" text-anchor="end" font-size="14" font-weight="700" fill="#0F766E">v0.4.0</text>
     </g>
 
     <g transform="translate(1462 642) rotate(-9)" filter="url(#shadow)">
-      <rect width="172" height="92" rx="8" fill="none" stroke="#b3342a" stroke-width="5"/>
-      <rect x="8" y="8" width="156" height="76" rx="4" fill="none" stroke="#b3342a" stroke-width="1.5"/>
-      <text x="86" y="39" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="3" fill="#b3342a">CULTURE</text>
-      <text x="86" y="69" text-anchor="middle" font-size="27" font-weight="800" letter-spacing="4" fill="#b3342a">已审校</text>
+      <rect width="172" height="92" rx="12" fill="none" stroke="#0F766E" stroke-width="5"/>
+      <rect x="8" y="8" width="156" height="76" rx="8" fill="none" stroke="#0F766E" stroke-width="1.5"/>
+      <text x="86" y="39" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="3" fill="#0F766E">CULTURE</text>
+      <text x="86" y="69" text-anchor="middle" font-size="27" font-weight="800" letter-spacing="4" fill="#0F766E">已审校</text>
     </g>
   </g>
 </svg>

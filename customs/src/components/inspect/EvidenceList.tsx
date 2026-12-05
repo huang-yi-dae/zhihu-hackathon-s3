@@ -22,34 +22,43 @@ export function EvidenceList({
   evidenceSource?: EvidenceSource;
 }) {
   return (
-    <section className="panel p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-desk-900 pb-3">
-        <h2 className="text-base font-bold text-desk-900">依据</h2>
-        <span className="text-xs text-desk-500">{sourceNote(engine, evidenceSource)}</span>
+    <section aria-labelledby="evidence-list-title" className="rounded-2xl border border-desk-300 bg-desk-100 p-4 shadow-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-desk-200 pb-3">
+        <h2 id="evidence-list-title" className="text-base font-bold text-desk-900">依据</h2>
+        <span className="mono-num text-xs text-desk-500">{evidence.length} 条</span>
       </div>
+      <p className="mt-2 text-xs leading-5 text-desk-500">{sourceNote(engine, evidenceSource)}</p>
       {evidence.length === 0 ? (
-        <p className="mt-4 text-sm text-desk-700">暂无可引用依据；请人工复核后再发布。</p>
+        <p className="mt-4 rounded-xl bg-desk-50 px-3 py-3 text-sm leading-6 text-desk-700">
+          暂无可引用依据；请人工复核后再发布。
+        </p>
       ) : (
-        <ul className="mt-2 divide-y divide-desk-300">
+        <ul className="mt-2 divide-y divide-desk-200">
           {evidence.map((item, index) => (
             <li
               key={`${item.id}-${index}`}
               id={`evidence-${item.id}`}
-              className="scroll-mt-24 py-3"
+              className="evidence-item scroll-mt-24 py-3"
             >
-              <p className="font-mono text-[11px] tracking-wide text-desk-500">{item.id}</p>
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1 block break-words text-sm text-desk-900 underline decoration-desk-300 underline-offset-4 hover:decoration-redline"
-              >
-                {item.title}
-              </a>
-              <p className="mt-1 break-words text-xs text-desk-500">
-                {item.via === "zhihu" ? "知乎" : "全网"}
-                {item.author ? ` / ${item.author}` : ""}
-              </p>
+              <div className="flex items-start gap-3">
+                <span className="mono-num mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-desk-100 text-[10px] text-desk-500">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block break-words text-sm font-medium leading-6 text-desk-900 underline decoration-desk-300 underline-offset-4 transition hover:text-redline hover:decoration-redline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-redline"
+                  >
+                    {item.title}
+                  </a>
+                  <p className="mt-1 break-words text-xs text-desk-500">
+                    {item.via === "zhihu" ? "知乎" : "全网"}
+                    {item.author ? ` / ${item.author}` : ""}
+                  </p>
+                </div>
+              </div>
             </li>
           ))}
         </ul>
