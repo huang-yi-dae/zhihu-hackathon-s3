@@ -49,7 +49,7 @@
       <circle cx="820" cy="167" r="5" fill="#d5b46f"/>
       <circle cx="840" cy="167" r="5" fill="#1f6b4f"/>
       <text x="866" y="173" font-size="14" letter-spacing="2" fill="#6b665e">EDITORIAL DESK / JAPAN FIRST</text>
-      <text x="1502" y="173" text-anchor="end" font-size="14" font-weight="700" fill="#b3342a">v0.3.0</text>
+      <text x="1502" y="173" text-anchor="end" font-size="14" font-weight="700" fill="#b3342a">v0.3.1</text>
     </g>
 
     <g transform="translate(1462 642) rotate(-9)" filter="url(#shadow)">
