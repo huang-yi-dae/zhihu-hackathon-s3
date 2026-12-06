@@ -67,7 +67,10 @@ test("会话 Cookie 签名可验证，篡改后拒绝", () => {
     const pair = cookiePair(cookie, SESSION_COOKIE_NAME);
     assert.deepEqual(readSession(requestWithCookie(pair)), user);
 
-    const tampered = `${pair.slice(0, -1)}${pair.endsWith("A") ? "B" : "A"}`;
+    // Base64URL 末位可能存在未使用的比特，改末字符不一定改变解码字节。
+    // 篡改签名首个字符，确保签名内容发生确定性变化。
+    const signatureStart = pair.lastIndexOf(".") + 1;
+    const tampered = `${pair.slice(0, signatureStart)}${pair[signatureStart] === "A" ? "B" : "A"}${pair.slice(signatureStart + 1)}`;
     assert.equal(readSession(requestWithCookie(tampered)), null);
   } finally {
     restoreEnv();
