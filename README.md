@@ -102,7 +102,7 @@ cd customs && npm test && npm run lint && npm run build
 - [x] 知乎开放平台搜索 / 全网搜索接入（无密钥或失败自动降级 mock）
 - [x] Editorial Clearance OS 全新视觉：首页直接送检 / 场景模板 / 风险总览 / 双稿对照 / 报告导出，375 / 768 / 1024 / 1440 检查通过
 - [x] 公网链接：https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com
-- [x] 演示视频：[`docs/submissions/assets/demo.mp4`](./docs/submissions/assets/demo.mp4)（93.8 秒 · 1920×1080 · 25fps · H.264 硬字幕）
+- [x] 演示视频：[`docs/submissions/assets/demo.mp4`](./docs/submissions/assets/demo.mp4)（93.8 秒 · 1920×1080 · 25fps · H.264 · 中文旁白 / 轻 BGM / 硬字幕）
 
 **旧作资产**：询盘医生 / 知辨 / 看山伴侣在当前工作树中未入库（`zhijian/` 为空目录）；本轮默认不作为提交作品。
 

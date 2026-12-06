@@ -88,7 +88,7 @@ npm run deploy:cloudrun
 - [x] 免登录主路径可运行（本地 `npm run build` + `next start` 已验证 `/`、`/inspect`、`/mine` 均 200）
 - [x] 产品说明计划书：[docs/submissions/copy-customs-计划书.md](../submissions/copy-customs-计划书.md)
 - [x] 公网可运行链接：https://copy-customs-312944-12-1361113379.sh.run.tcloudbase.com
-- [x] 演示视频：[`docs/submissions/assets/demo.mp4`](../submissions/assets/demo.mp4)（93.8 秒 · 1920×1080 · 25fps · H.264 硬字幕）
+- [x] 演示视频：[`docs/submissions/assets/demo.mp4`](../submissions/assets/demo.mp4)（93.8 秒 · 1920×1080 · 25fps · H.264 · 中文旁白 / 轻 BGM / 硬字幕）
 - [x] `VERSION.md`、PRD、知识库与代码一致
 - [x] `.env.example` 齐全；`.env.local*` 已 gitignore，密钥未入库
 - [x] 无持久化 schema，账本已标明「无需迁移」
