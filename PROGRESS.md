@@ -1,7 +1,7 @@
 # 过海关 Copy Customs · 实现进度
 
 > 对照 [docs/plans/2026-12-02-copy-customs-implementation.md](./docs/plans/2026-12-02-copy-customs-implementation.md) 的 Task 1→9，以及后续两次视觉升级。
-> **状态：产品 `0.4.0` 已完成全新改版并通过 197 项测试 / lint / build；首页直接送检、场景模板、风险总览、双稿对照与报告导出已上线。知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过。演示视频待补。**
+> **状态：产品 `0.4.0` 已完成全新改版并通过 197 项测试 / lint / build；首页直接送检、场景模板、风险总览、双稿对照与报告导出已上线。知乎 OAuth 真实授权、刷新保持、退出清除与重新登录均已通过。演示视频已补录至 `docs/submissions/assets/demo.mp4`（93.8 秒）。**
 
 ## 与计划的偏离（已记录）
 
@@ -167,8 +167,9 @@
 
 ## 未完成（非验收项）
 
-- 演示视频（公网可运行链接已完成）
+- 无
 
 ## 已补齐（原未完成项）
 
+- 演示视频：`docs/submissions/assets/demo.mp4`（93.8 秒 · 1920×1080 · 25fps · H.264 硬字幕）；公网可运行链接已完成。
 - `verdict: "clear"` 的演示样本：`0.1.3` 新增第 10 条 `sea-brand-clean-launch`（东南亚 · 品牌对外），`risks` 为空数组、原文跑 `runSignals` 零命中，首页样本列表可直接点开。
